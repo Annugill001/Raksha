@@ -46,5 +46,5 @@ Follow these simple steps to run Raksha locally on your machine.
 
 1. **Clone the Repository:**
    ```bash
-   git clone [https://github.com/your-username/raksha-safety-app.git](https://github.com/your-username/raksha-safety-app.git)
-   cd raksha-safety-app
+   git clone [https://github.com/your-username/Raksha](https://github.com/Annugill001/Raksha)
+   cd Raksha
