@@ -1,5 +1,7 @@
 backend/target/
 backend/data/
+android-app/build/
+*.jks
 *.mv.db
 *.trace.db
 node_modules/
