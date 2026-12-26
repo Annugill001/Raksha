@@ -75,6 +75,9 @@ window.RakshaLayout = (function () {
           <h1>${RakshaAPI.escapeHtml(pageTitle)}</h1>
         </div>
         <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm hide-mobile" id="btnInstallApp" title="Install Raksha as an App">
+            ⬇ Install App
+          </button>
           <span class="badge badge-green hide-mobile" id="dbStatusBadge">● DB Online</span>
           <button class="btn btn-ghost btn-sm" data-siren-btn onclick="RakshaTools.toggleSiren()">
             ${ICONS.siren} <span class="siren-label">Siren</span>
@@ -103,6 +106,52 @@ window.RakshaLayout = (function () {
       logoutBtn.addEventListener('click', () => {
         RakshaAPI.clearSession();
         window.location.href = '/login.html';
+      });
+    }
+
+    // Register Service Worker for installable PWA (Android, iOS, Mac, Windows)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // Hide Install button if already running as installed standalone app
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const installBtn = document.getElementById('btnInstallApp');
+    if (installBtn && isStandalone) {
+      installBtn.classList.add('hidden');
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) {
+        installBtn.classList.remove('hide-mobile');
+        installBtn.classList.remove('hidden');
+      }
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            RakshaAPI.toast('Raksha installed as an app!', 'success');
+            installBtn.classList.add('hidden');
+          }
+          deferredPrompt = null;
+        } else {
+          const ua = navigator.userAgent || '';
+          const isIos = /iPhone|iPad|iPod/i.test(ua);
+          const isMac = /Macintosh/i.test(ua);
+          const tip = isIos
+            ? 'On iPhone/iPad: tap Share (↑) → Add to Home Screen.'
+            : (isMac
+              ? 'On Mac: Safari → File → Add to Dock, or Chrome → Install icon in address bar.'
+              : 'On Android/Desktop: open browser menu (⋮) → Install App / Add to Home Screen.');
+          RakshaAPI.toast(tip, 'info', 6000);
+        }
       });
     }
 

@@ -1,0 +1,58 @@
+{
+  "name": "Raksha — Personal Safety Companion",
+  "short_name": "Raksha",
+  "description": "One-tap emergency SOS, live GPS tracking, Safe Walk check-in timers, nearest police & hospital radar, and verified Indian helplines.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "categories": ["safety", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "SOS Safety Hub",
+      "short_name": "SOS",
+      "url": "/index.html",
+      "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Live Safety Map",
+      "short_name": "Map",
+      "url": "/map.html",
+      "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Safe Walk Timer",
+      "short_name": "Safe Walk",
+      "url": "/safewalk.html",
+      "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Emergency Helplines",
+      "short_name": "Help",
+      "url": "/directory.html",
+      "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
