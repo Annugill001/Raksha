@@ -86,7 +86,10 @@ window.RakshaLayout = (function () {
           <button class="btn btn-ghost btn-sm hide-mobile" onclick="RakshaTools.triggerFakeCall('Mom', '+91 98110 44001', 0)">
             ${ICONS.phone} Fake Call
           </button>
-          ${user ? `<a href="/profile.html" class="btn btn-ghost btn-sm">${RakshaAPI.escapeHtml(user.bloodGroup || 'ID')}</a>` : `<a href="/login.html" class="btn btn-primary btn-sm">Login</a>`}
+          ${user ? `
+            <a href="/profile.html" class="btn btn-ghost btn-sm" title="Medical Profile">${RakshaAPI.escapeHtml(user.bloodGroup || 'ID')}</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnLogoutTop" title="Sign Out" aria-label="Sign Out" style="padding:6px 8px;color:var(--crimson)">${ICONS.logout}</button>
+          ` : `<a href="/login.html" class="btn btn-primary btn-sm">Login</a>`}
         </div>
       `;
     }
@@ -102,13 +105,14 @@ window.RakshaLayout = (function () {
       `;
     }
 
+    const handleLogout = () => {
+      RakshaAPI.clearSession();
+      window.location.href = '/login.html';
+    };
     const logoutBtn = document.getElementById('btnLogout');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => {
-        RakshaAPI.clearSession();
-        window.location.href = '/login.html';
-      });
-    }
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+    const logoutTopBtn = document.getElementById('btnLogoutTop');
+    if (logoutTopBtn) logoutTopBtn.addEventListener('click', handleLogout);
 
     // Register Service Worker for installable PWA (Android, iOS, Mac, Windows)
     if ('serviceWorker' in navigator) {
