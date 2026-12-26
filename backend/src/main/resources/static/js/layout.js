@@ -37,7 +37,7 @@ window.RakshaLayout = (function () {
           <a href="/directory.html" class="nav-item ${pageKey === 'directory' ? 'active' : ''}">${ICONS.phone} Directory & Helplines</a>
           <div class="nav-section-label">Account</div>
           <a href="/profile.html" class="nav-item ${pageKey === 'profile' ? 'active' : ''}">${ICONS.user} Medical Profile</a>
-          <a href="/admin.html" class="nav-item ${pageKey === 'admin' ? 'active' : ''}">${ICONS.chart} Admin Analytics ${isAdmin ? '<span class="badge badge-red" style="margin-left:auto;font-size:0.6rem">ADM</span>' : ''}</a>
+          ${isAdmin ? `<a href="/admin.html" class="nav-item ${pageKey === 'admin' ? 'active' : ''}">${ICONS.chart} Admin Analytics <span class="badge badge-red" style="margin-left:auto;font-size:0.6rem">ADM</span></a>` : ''}
         </div>
         <div class="sidebar-footer">
           ${user ? `

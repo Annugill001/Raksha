@@ -3,48 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In &amp; Create Account — Raksha Safety Platform</title>
-  <meta name="description" content="Sign in or create your Raksha emergency safety account with encrypted password storage, guardian vault, live GPS SOS tracking, and Safe Walk timers.">
+  <title>Sign In &amp; Create Account — Raksha Personal Safety</title>
+  <meta name="description" content="Sign in or create your Raksha personal safety account for one-tap SOS alerts, live location sharing, Safe Walk check-ins, and verified emergency help across India.">
   <link rel="stylesheet" href="/css/raksha.css">
 </head>
 <body class="auth-body">
   <section class="auth-showcase">
-    <a href="/index.html" class="brand" style="padding:0">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <div>
-        <div class="brand-title">RAKSHA</div>
-        <div class="brand-sub">Personal Safety Platform v2</div>
-      </div>
-    </a>
-
-    <div class="auth-hero">
-      <h1>Protection backed by real-time Java &amp; database infrastructure.</h1>
-      <p>Sign in to manage your trusted guardians, trigger live SOS breadcrumb trails, run automated Safe Walk check-in timers, and view verified community safety reports across India.</p>
-      <div class="auth-features">
-        <div class="auth-feat">
-          <b>11-Table Relational DB</b>
-          <span>Persisted alerts, trails, reports, zones, places &amp; audit logs.</span>
-        </div>
-        <div class="auth-feat">
-          <b>JWT + BCrypt Security</b>
-          <span>Stateless signed tokens &amp; salted password hashing in Java 21.</span>
-        </div>
-        <div class="auth-feat">
-          <b>Auto-Alert Safe Walk</b>
-          <span>Missed check-ins escalate to SOS automatically via Spring Scheduler.</span>
-        </div>
-        <div class="auth-feat">
-          <b>Interactive Safety Map</b>
-          <span>Live zones, police desks, hospitals &amp; community hazard pins.</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="text-xs text-muted">
-      Powered by Spring Boot 3 · Java 21 · JPA / Hibernate · H2 / PostgreSQL / MySQL Ready
-    </div>
+    <img src="/images/raksha-poster.png" alt="Raksha — Be Safe. Be Strong. Be Fearless. Your Safety. Our Priority." class="auth-showcase-bg">
   </section>
 
   <section class="auth-panel">
@@ -72,11 +37,7 @@
         <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="loginSubmit">Sign In to Raksha</button>
 
         <div class="mt-4" style="border-top:1px solid var(--border);padding-top:16px">
-          <div class="text-xs text-muted mb-3" style="text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Quick Demo Access</div>
-          <div class="form-row">
-            <button type="button" class="btn btn-ghost btn-sm" id="fillDemoUser">Demo User (Ananya)</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="fillDemoAdmin">Demo Admin</button>
-          </div>
+          <button type="button" class="btn btn-ghost btn-block btn-sm" id="fillDemoUser">Try Demo User Account</button>
         </div>
       </form>
 
@@ -190,11 +151,6 @@
     document.getElementById('fillDemoUser').addEventListener('click', () => {
       document.getElementById('loginEmail').value = 'ananya@raksha.app';
       document.getElementById('loginPassword').value = 'Raksha@123';
-      switchTab('login');
-    });
-    document.getElementById('fillDemoAdmin').addEventListener('click', () => {
-      document.getElementById('loginEmail').value = 'admin@raksha.app';
-      document.getElementById('loginPassword').value = 'Admin@123';
       switchTab('login');
     });
 

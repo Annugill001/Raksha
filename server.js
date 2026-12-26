@@ -132,8 +132,11 @@ const db = {
             city: 'Mumbai', emergencyPin: '9134', avatarInitials: 'PN', verified: true, createdAt: daysAgo(10), lastLoginAt: hoursAgo(6)
         },
         {
-            id: 3, fullName: 'Raksha Command Admin', email: 'admin@raksha.app', phone: '+91 11 4000 1122',
-            passwordHash: hashPassword('Admin@123'), role: 'ADMIN', bloodGroup: 'B+',
+            id: 3, fullName: 'Raksha Command Admin',
+            email: (process.env.ADMIN_EMAIL || 'admin@raksha.app').trim().toLowerCase(),
+            phone: '+91 11 4000 1122',
+            passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Admin@123'),
+            role: 'ADMIN', bloodGroup: 'B+',
             allergies: '', medicalNotes: '', homeAddress: 'Raksha Operations Hub, Connaught Place, New Delhi',
             city: 'New Delhi', emergencyPin: '', avatarInitials: 'RC', verified: true, createdAt: daysAgo(20), lastLoginAt: hoursAgo(1)
         }

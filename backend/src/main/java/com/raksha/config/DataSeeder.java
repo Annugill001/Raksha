@@ -243,11 +243,13 @@ public class DataSeeder implements CommandLineRunner {
         priya.setEmergencyPin("9134");
         priya = userRepo.save(priya);
 
+        String adminEmail = System.getenv("ADMIN_EMAIL");
+        String adminPassword = System.getenv("ADMIN_PASSWORD");
         User admin = new User();
         admin.setFullName("Raksha Command Admin");
-        admin.setEmail("admin@raksha.app");
+        admin.setEmail(adminEmail != null && !adminEmail.isBlank() ? adminEmail.trim().toLowerCase() : "admin@raksha.app");
         admin.setPhone("+91 11 4000 1122");
-        admin.setPasswordHash(passwordEncoder.encode("Admin@123"));
+        admin.setPasswordHash(passwordEncoder.encode(adminPassword != null && !adminPassword.isBlank() ? adminPassword : "Admin@123"));
         admin.setRole("ADMIN");
         admin.setBloodGroup("B+");
         admin.setCity("New Delhi");
