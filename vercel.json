@@ -2,10 +2,14 @@
   "version": 2,
   "builds": [
     { "src": "server.js", "use": "@vercel/node" },
-    { "src": "index.html", "use": "@vercel/static" }
+    { "src": "backend/src/main/resources/static/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "server.js" },
-    { "src": "/(.*)", "dest": "index.html" }
+    { "src": "/api/(.*)", "dest": "/server.js" },
+    { "src": "/api$", "dest": "/server.js" },
+    { "src": "/favicon.ico", "status": 204 },
+    { "src": "/(login|map|safewalk|contacts|directory|profile|admin)$", "dest": "/backend/src/main/resources/static/$1.html" },
+    { "src": "/$", "dest": "/backend/src/main/resources/static/index.html" },
+    { "src": "/(.+)", "dest": "/backend/src/main/resources/static/$1" }
   ]
 }
