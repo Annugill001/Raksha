@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In &amp; Create Account — Raksha Safety Platform</title>
+  <meta name="description" content="Sign in or create your Raksha emergency safety account with encrypted password storage, guardian vault, live GPS SOS tracking, and Safe Walk timers.">
+  <link rel="stylesheet" href="/css/raksha.css">
+</head>
+<body class="auth-body">
+  <section class="auth-showcase">
+    <a href="/index.html" class="brand" style="padding:0">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">RAKSHA</div>
+        <div class="brand-sub">Personal Safety Platform v2</div>
+      </div>
+    </a>
+
+    <div class="auth-hero">
+      <h1>Protection backed by real-time Java &amp; database infrastructure.</h1>
+      <p>Sign in to manage your trusted guardians, trigger live SOS breadcrumb trails, run automated Safe Walk check-in timers, and view verified community safety reports across India.</p>
+      <div class="auth-features">
+        <div class="auth-feat">
+          <b>11-Table Relational DB</b>
+          <span>Persisted alerts, trails, reports, zones, places &amp; audit logs.</span>
+        </div>
+        <div class="auth-feat">
+          <b>JWT + BCrypt Security</b>
+          <span>Stateless signed tokens &amp; salted password hashing in Java 21.</span>
+        </div>
+        <div class="auth-feat">
+          <b>Auto-Alert Safe Walk</b>
+          <span>Missed check-ins escalate to SOS automatically via Spring Scheduler.</span>
+        </div>
+        <div class="auth-feat">
+          <b>Interactive Safety Map</b>
+          <span>Live zones, police desks, hospitals &amp; community hazard pins.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-xs text-muted">
+      Powered by Spring Boot 3 · Java 21 · JPA / Hibernate · H2 / PostgreSQL / MySQL Ready
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tabLogin" type="button">Sign In</button>
+        <button class="auth-tab" id="tabSignup" type="button">Create Account</button>
+      </div>
+
+      <div id="authError" class="banner banner-red hidden" style="padding:10px 12px;font-size:0.84rem;margin-bottom:14px"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <input class="input" id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="flex gap-2">
+            <input class="input" id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="btn btn-ghost btn-sm" id="toggleLoginPw" style="min-width:58px">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="loginSubmit">Sign In to Raksha</button>
+
+        <div class="mt-4" style="border-top:1px solid var(--border);padding-top:16px">
+          <div class="text-xs text-muted mb-3" style="text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Quick Demo Access</div>
+          <div class="form-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="fillDemoUser">Demo User (Ananya)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="fillDemoAdmin">Demo Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="suName">Full Name</label>
+          <input class="input" id="suName" type="text" placeholder="e.g., Meera Sharma" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="suEmail">Email</label>
+            <input class="input" id="suEmail" type="email" placeholder="meera@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suPhone">Mobile Number</label>
+            <input class="input" id="suPhone" type="tel" placeholder="+91 98XXX XXXXX">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="suCity">Primary City</label>
+            <select class="select" id="suCity">
+              <option value="New Delhi">New Delhi</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Pune">Pune</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Lucknow">Lucknow</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suBlood">Blood Group</label>
+            <select class="select" id="suBlood">
+              <option value="">Optional</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="suPassword">Create Password</label>
+          <input class="input" id="suPassword" type="password" placeholder="At least 6 characters" minlength="6" required>
+          <div class="strength-bar"><div class="strength-fill" id="pwStrength"></div></div>
+        </div>
+        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="signupSubmit">Create Raksha Account</button>
+      </form>
+
+      <div class="text-xs text-muted mt-4" style="text-align:center">
+        Need emergency access immediately? <a href="/index.html">Open Safety Hub as Guest</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="/js/api.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = params.get('next') || '/index.html';
+
+    const tabLogin = document.getElementById('tabLogin');
+    const tabSignup = document.getElementById('tabSignup');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const errBox = document.getElementById('authError');
+
+    function showError(msg) {
+      if (!msg) { errBox.classList.add('hidden'); return; }
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function switchTab(mode) {
+      showError('');
+      const isLogin = mode === 'login';
+      tabLogin.classList.toggle('active', isLogin);
+      tabSignup.classList.toggle('active', !isLogin);
+      loginForm.classList.toggle('hidden', !isLogin);
+      signupForm.classList.toggle('hidden', isLogin);
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabSignup.addEventListener('click', () => switchTab('signup'));
+    if (params.get('mode') === 'signup') switchTab('signup');
+
+    document.getElementById('toggleLoginPw').addEventListener('click', function () {
+      const inp = document.getElementById('loginPassword');
+      const hidden = inp.type === 'password';
+      inp.type = hidden ? 'text' : 'password';
+      this.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('suPassword').addEventListener('input', function () {
+      const v = this.value;
+      let score = 0;
+      if (v.length >= 6) score += 30;
+      if (v.length >= 10) score += 20;
+      if (/[A-Z]/.test(v)) score += 20;
+      if (/[0-9]/.test(v)) score += 15;
+      if (/[^A-Za-z0-9]/.test(v)) score += 15;
+      const bar = document.getElementById('pwStrength');
+      bar.style.width = Math.min(100, score) + '%';
+      bar.style.background = score >= 75 ? '#10b981' : (score >= 45 ? '#f59e0b' : '#ef4444');
+    });
+
+    document.getElementById('fillDemoUser').addEventListener('click', () => {
+      document.getElementById('loginEmail').value = 'ananya@raksha.app';
+      document.getElementById('loginPassword').value = 'Raksha@123';
+      switchTab('login');
+    });
+    document.getElementById('fillDemoAdmin').addEventListener('click', () => {
+      document.getElementById('loginEmail').value = 'admin@raksha.app';
+      document.getElementById('loginPassword').value = 'Admin@123';
+      switchTab('login');
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      const btn = document.getElementById('loginSubmit');
+      btn.disabled = true; btn.textContent = 'Signing in...';
+      try {
+        const res = await RakshaAPI.post('/api/auth/login', {
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        RakshaAPI.setSession(res.token, res.user);
+        RakshaAPI.toast('Welcome back, ' + res.user.fullName + '!', 'success');
+        setTimeout(() => { window.location.href = nextUrl; }, 250);
+      } catch (err) {
+        showError(err.message);
+        btn.disabled = false; btn.textContent = 'Sign In to Raksha';
+      }
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      const btn = document.getElementById('signupSubmit');
+      btn.disabled = true; btn.textContent = 'Creating account...';
+      try {
+        const res = await RakshaAPI.post('/api/auth/signup', {
+          fullName: document.getElementById('suName').value.trim(),
+          email: document.getElementById('suEmail').value.trim(),
+          phone: document.getElementById('suPhone').value.trim(),
+          city: document.getElementById('suCity').value,
+          bloodGroup: document.getElementById('suBlood').value,
+          password: document.getElementById('suPassword').value
+        });
+        RakshaAPI.setSession(res.token, res.user);
+        RakshaAPI.toast('Account created! Redirecting...', 'success');
+        setTimeout(() => { window.location.href = '/index.html'; }, 250);
+      } catch (err) {
+        showError(err.message);
+        btn.disabled = false; btn.textContent = 'Create Raksha Account';
+      }
+    });
+  </script>
+</body>
+</html>

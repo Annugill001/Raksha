@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardians &amp; SOS History — Raksha</title>
+  <link rel="stylesheet" href="/css/raksha.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar"></aside>
+  <div class="main-col">
+    <header class="topbar" id="appTopbar"></header>
+    <main class="page-content">
+      <div id="authGate" class="banner banner-amber hidden">
+        <div><strong>Sign in required</strong> to manage your encrypted guardian vault and view SOS history.</div>
+        <a href="/login.html?next=/contacts.html" class="btn btn-warning btn-sm">Sign In</a>
+      </div>
+
+      <section class="grid-hero">
+        <!-- Add Guardian Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Add Emergency Contact</h2>
+              <p class="card-subtitle">Saved in Java database per account</p>
+            </div>
+          </div>
+          <form id="contactForm">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="input" id="cName" placeholder="e.g., Sunita Sharma" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Relationship</label>
+              <select class="select" id="cRel">
+                <option value="Mother">Mother</option>
+                <option value="Father">Father</option>
+                <option value="Sister">Sister</option>
+                <option value="Brother">Brother</option>
+                <option value="Partner">Partner</option>
+                <option value="Best Friend">Best Friend</option>
+                <option value="Flatmate">Flatmate</option>
+                <option value="Guardian">Guardian</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input class="input" id="cPhone" type="tel" placeholder="+91 98XXX XXXXX" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email (for SOS Alerts)</label>
+              <input class="input" id="cEmail" type="email" placeholder="Optional">
+            </div>
+            <div class="form-group">
+              <label class="flex items-center gap-2 text-sm text-secondary" style="cursor:pointer">
+                <input type="checkbox" id="cPrimary" style="width:auto"> Set as Primary Speed-Dial Contact
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Contact to Vault</button>
+          </form>
+        </div>
+
+        <!-- Guardians List -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Trusted Guardians Vault</h2>
+            <span class="badge badge-blue" id="contactsCount">0</span>
+          </div>
+          <div id="contactsList" class="flex-col gap-3"></div>
+        </div>
+      </section>
+
+      <!-- SOS History Table -->
+      <section class="card mt-5">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">SOS Alert History &amp; GPS Breadcrumb Trails</h2>
+            <p class="card-subtitle">Every SOS trigger and automated missed Safe Walk escalation</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnLogPing">+ Record GPS Ping</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Severity / Trigger</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Trail Points</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sosHistoryBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Recent GPS Pings -->
+      <section class="card mt-5">
+        <div class="card-header">
+          <h2 class="card-title">Location Breadcrumb Log</h2>
+          <span class="badge badge-slate" id="crumbCount">0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Coordinates</th>
+                <th>Alert</th>
+                <th>Recorded</th>
+              </tr>
+            </thead>
+            <tbody id="crumbsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="appMobileNav"></nav>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  RakshaLayout.init('contacts', 'Guardians & SOS History');
+
+  if (!RakshaAPI.isLoggedIn()) {
+    document.getElementById('authGate').classList.remove('hidden');
+  } else {
+    loadAll();
+  }
+
+  async function loadAll() {
+    await Promise.all([loadContacts(), loadAlerts(), loadCrumbs()]);
+  }
+
+  async function loadContacts() {
+    const list = await RakshaAPI.get('/api/contacts');
+    document.getElementById('contactsCount').textContent = list.length;
+    const container = document.getElementById('contactsList');
+    if (!list.length) {
+      container.innerHTML = '<div class="empty-state"><b>No guardians saved yet</b>Add trusted family or friends to enable instant WhatsApp &amp; email SOS dispatch.</div>';
+      return;
+    }
+    container.innerHTML = list.map(c => `
+      <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div class="flex items-center gap-2">
+            <strong>${RakshaAPI.escapeHtml(c.name)}</strong>
+            <span class="badge badge-slate">${RakshaAPI.escapeHtml(c.relationship)}</span>
+            ${c.isPrimary ? '<span class="badge badge-green">Primary</span>' : ''}
+          </div>
+          <div class="mono text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(c.phone)} ${c.email ? '· ' + RakshaAPI.escapeHtml(c.email) : ''}</div>
+        </div>
+        <div class="flex gap-2">
+          <a href="tel:${RakshaAPI.escapeHtml(c.phone)}" class="btn btn-success btn-sm">Call</a>
+          ${!c.isPrimary ? `<button class="btn btn-ghost btn-sm" onclick="setPrimary(${c.id})">Make Primary</button>` : ''}
+          <button class="btn btn-ghost btn-sm" style="color:var(--crimson)" onclick="deleteContact(${c.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadAlerts() {
+    const list = await RakshaAPI.get('/api/sos/my');
+    const body = document.getElementById('sosHistoryBody');
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;padding:24px">No SOS alerts triggered yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(a => `
+      <tr>
+        <td class="mono" style="font-weight:700">${RakshaAPI.escapeHtml(a.alertCode)}</td>
+        <td><span class="badge ${RakshaAPI.statusBadgeClass(a.severity)}">${a.severity}</span> <span class="text-xs text-muted">${a.triggerType}</span></td>
+        <td class="text-sm">${RakshaAPI.escapeHtml(a.addressSnapshot || '—')}<div class="text-xs text-muted">${RakshaAPI.escapeHtml(a.resolutionNote || a.message || '')}</div></td>
+        <td><span class="badge ${RakshaAPI.statusBadgeClass(a.status)}">${a.status}</span></td>
+        <td class="mono">${(a.breadcrumbs || []).length} pts</td>
+        <td class="text-xs text-muted">${RakshaAPI.formatDate(a.createdAt)}</td>
+        <td>
+          ${(a.status === 'ACTIVE' || a.status === 'RESPONDING')
+            ? `<button class="btn btn-success btn-sm" onclick="resolveAlert(${a.id})">Resolve</button>`
+            : `<span class="text-xs text-muted">Closed</span>`}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadCrumbs() {
+    const list = await RakshaAPI.get('/api/location/history');
+    document.getElementById('crumbCount').textContent = list.length;
+    const body = document.getElementById('crumbsBody');
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px">No GPS breadcrumbs recorded yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(b => `
+      <tr>
+        <td>${RakshaAPI.escapeHtml(b.label || 'Ping')}</td>
+        <td class="mono text-xs"><a href="https://www.google.com/maps/search/?api=1&query=${b.latitude},${b.longitude}" target="_blank">${b.latitude.toFixed(4)}, ${b.longitude.toFixed(4)}</a></td>
+        <td class="mono text-xs">${b.alertCode || '—'}</td>
+        <td class="text-xs text-muted">${RakshaAPI.formatDate(b.recordedAt)}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!RakshaAPI.isLoggedIn()) { location.href = '/login.html?next=/contacts.html'; return; }
+    try {
+      await RakshaAPI.post('/api/contacts', {
+        name: document.getElementById('cName').value.trim(),
+        relationship: document.getElementById('cRel').value,
+        phone: document.getElementById('cPhone').value.trim(),
+        email: document.getElementById('cEmail').value.trim(),
+        isPrimary: document.getElementById('cPrimary').checked
+      });
+      e.target.reset();
+      RakshaAPI.toast('Guardian contact saved to database!', 'success');
+      loadContacts();
+    } catch (err) { RakshaAPI.toast(err.message, 'error'); }
+  });
+
+  async function setPrimary(id) {
+    await RakshaAPI.patch(`/api/contacts/${id}/primary`);
+    RakshaAPI.toast('Primary contact updated.', 'success');
+    loadContacts();
+  }
+
+  async function deleteContact(id) {
+    if (!confirm('Remove this emergency contact?')) return;
+    await RakshaAPI.del(`/api/contacts/${id}`);
+    RakshaAPI.toast('Contact removed.', 'info');
+    loadContacts();
+  }
+
+  async function resolveAlert(id) {
+    await RakshaAPI.patch(`/api/sos/${id}/resolve`, { status: 'RESOLVED', resolutionNote: 'Resolved safely from history.' });
+    RakshaAPI.toast('Alert marked RESOLVED.', 'success');
+    loadAlerts();
+  }
+
+  document.getElementById('btnLogPing').addEventListener('click', async () => {
+    const loc = RakshaAPI.getSavedLocation();
+    await RakshaAPI.post('/api/location/ping', { latitude: loc.lat, longitude: loc.lng, label: 'Manual Vault Ping' });
+    RakshaAPI.toast('Location ping saved.', 'success');
+    loadCrumbs();
+  });
+</script>
+</body>
+</html>

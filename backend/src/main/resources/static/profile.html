@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Profile &amp; Account — Raksha</title>
+  <link rel="stylesheet" href="/css/raksha.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar"></aside>
+  <div class="main-col">
+    <header class="topbar" id="appTopbar"></header>
+    <main class="page-content">
+      <div id="authGate" class="banner banner-amber hidden">
+        <div><strong>Sign in required</strong> to view and print your digital Emergency Medical ID card.</div>
+        <a href="/login.html?next=/profile.html" class="btn btn-warning btn-sm">Sign In</a>
+      </div>
+
+      <!-- Printable Emergency Medical Card -->
+      <section class="card print-card mb-4" style="background:linear-gradient(135deg,#131e33,#1b141a)">
+        <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:14px">
+          <div class="flex items-center gap-4">
+            <div class="avatar" style="width:62px;height:62px;font-size:1.3rem" id="idInitials">RK</div>
+            <div>
+              <div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:0.08em;font-weight:700">Raksha Emergency Medical ID</div>
+              <div style="font-size:1.45rem;font-weight:800" id="idName">—</div>
+              <div class="text-sm text-secondary" id="idMeta">—</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div style="text-align:center;background:var(--crimson-soft);border:1px solid rgba(239,68,68,0.35);padding:10px 18px;border-radius:12px">
+              <div class="text-xs" style="color:#fca5a5;font-weight:700">BLOOD</div>
+              <div class="mono" style="font-size:1.5rem;font-weight:800;color:#fff" id="idBlood">—</div>
+            </div>
+            <button class="btn btn-ghost btn-sm no-print" onclick="window.print()">Print Card</button>
+          </div>
+        </div>
+        <div class="grid-3 mt-4">
+          <div style="background:rgba(8,13,22,0.55);padding:12px;border-radius:10px;border:1px solid var(--border)">
+            <div class="text-xs text-muted">Allergies</div>
+            <div class="text-sm mt-2" id="idAllergies">None recorded</div>
+          </div>
+          <div style="background:rgba(8,13,22,0.55);padding:12px;border-radius:10px;border:1px solid var(--border)">
+            <div class="text-xs text-muted">Medical Notes</div>
+            <div class="text-sm mt-2" id="idNotes">None recorded</div>
+          </div>
+          <div style="background:rgba(8,13,22,0.55);padding:12px;border-radius:10px;border:1px solid var(--border)">
+            <div class="text-xs text-muted">Home Address</div>
+            <div class="text-sm mt-2" id="idAddress">Not set</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2 no-print">
+        <div class="card">
+          <h2 class="card-title mb-4">Edit Profile &amp; Medical Details</h2>
+          <form id="profileForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input class="input" id="pfName" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input class="input" id="pfPhone">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Blood Group</label>
+                <select class="select" id="pfBlood">
+                  <option value="">Not Set</option>
+                  <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Primary City</label>
+                <select class="select" id="pfCity"></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Allergies</label>
+                <input class="input" id="pfAllergies" placeholder="e.g., Penicillin, Nuts">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Safety PIN (4 digits)</label>
+                <input class="input mono" id="pfPin" maxlength="8" placeholder="4829">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Medical Notes / Conditions</label>
+              <textarea class="textarea" id="pfNotes" placeholder="Asthma, medication, special instructions..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Home Address</label>
+              <input class="input" id="pfAddress" placeholder="Street, locality, pincode">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="flex-col gap-4">
+          <div class="card">
+            <h2 class="card-title mb-4">Change Account Password (BCrypt)</h2>
+            <form id="pwForm">
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <input class="input" id="pwCurrent" type="password" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input class="input" id="pwNew" type="password" minlength="6" required>
+              </div>
+              <button type="submit" class="btn btn-danger btn-block">Update Password</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title mb-3">Recent Account Activity</h2>
+            <div id="activityList" class="flex-col gap-2" style="max-height:260px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="appMobileNav"></nav>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  RakshaLayout.init('profile', 'Medical Profile & ID');
+
+  const pfCity = document.getElementById('pfCity');
+  Object.keys(RakshaAPI.CITY_PRESETS).forEach(c => pfCity.add(new Option(c, c)));
+
+  if (!RakshaAPI.isLoggedIn()) {
+    document.getElementById('authGate').classList.remove('hidden');
+  } else {
+    loadProfile();
+  }
+
+  function paintCard(u) {
+    document.getElementById('idInitials').textContent = u.avatarInitials || 'RK';
+    document.getElementById('idName').textContent = u.fullName;
+    document.getElementById('idMeta').textContent = `${u.phone || 'No phone'} · ${u.email} · ${u.city || ''}`;
+    document.getElementById('idBlood').textContent = u.bloodGroup || '—';
+    document.getElementById('idAllergies').textContent = u.allergies || 'None recorded';
+    document.getElementById('idNotes').textContent = u.medicalNotes || 'None recorded';
+    document.getElementById('idAddress').textContent = u.homeAddress || 'Not set';
+  }
+
+  async function loadProfile() {
+    const u = await RakshaAPI.get('/api/auth/me');
+    RakshaAPI.setSession(RakshaAPI.getToken(), u);
+    paintCard(u);
+    document.getElementById('pfName').value = u.fullName || '';
+    document.getElementById('pfPhone').value = u.phone || '';
+    document.getElementById('pfBlood').value = u.bloodGroup || '';
+    document.getElementById('pfCity').value = u.city || 'New Delhi';
+    document.getElementById('pfAllergies').value = u.allergies || '';
+    document.getElementById('pfPin').value = u.emergencyPin || '';
+    document.getElementById('pfNotes').value = u.medicalNotes || '';
+    document.getElementById('pfAddress').value = u.homeAddress || '';
+
+    const logs = u.recentLogs || [];
+    document.getElementById('activityList').innerHTML = logs.length ? logs.map(l => `
+      <div style="background:var(--surface-muted);padding:10px 12px;border-radius:10px;border:1px solid var(--border)">
+        <div class="flex justify-between items-center">
+          <span class="badge badge-slate">${RakshaAPI.escapeHtml(l.category)}</span>
+          <span class="text-xs text-muted">${RakshaAPI.timeAgo(l.createdAt)}</span>
+        </div>
+        <div class="text-sm mt-2">${RakshaAPI.escapeHtml(l.details || l.action)}</div>
+      </div>
+    `).join('') : '<div class="text-sm text-muted">No recent activity logged.</div>';
+  }
+
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const updated = await RakshaAPI.put('/api/auth/profile', {
+        fullName: document.getElementById('pfName').value.trim(),
+        phone: document.getElementById('pfPhone').value.trim(),
+        bloodGroup: document.getElementById('pfBlood').value,
+        city: document.getElementById('pfCity').value,
+        allergies: document.getElementById('pfAllergies').value.trim(),
+        emergencyPin: document.getElementById('pfPin').value.trim(),
+        medicalNotes: document.getElementById('pfNotes').value.trim(),
+        homeAddress: document.getElementById('pfAddress').value.trim()
+      });
+      RakshaAPI.setSession(RakshaAPI.getToken(), updated);
+      paintCard(updated);
+      RakshaAPI.toast('Medical profile saved to database!', 'success');
+    } catch (err) { RakshaAPI.toast(err.message, 'error'); }
+  });
+
+  document.getElementById('pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await RakshaAPI.put('/api/auth/change-password', {
+        currentPassword: document.getElementById('pwCurrent').value,
+        newPassword: document.getElementById('pwNew').value
+      });
+      e.target.reset();
+      RakshaAPI.toast('Password updated securely with BCrypt.', 'success');
+    } catch (err) { RakshaAPI.toast(err.message, 'error'); }
+  });
+</script>
+</body>
+</html>

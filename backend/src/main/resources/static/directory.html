@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Directory &amp; Helplines — Raksha</title>
+  <link rel="stylesheet" href="/css/raksha.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar"></aside>
+  <div class="main-col">
+    <header class="topbar" id="appTopbar"></header>
+    <main class="page-content">
+      <div class="card mb-4">
+        <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:12px">
+          <div class="chip-row" id="typeChips">
+            <button class="chip active" data-type="ALL">All Places</button>
+            <button class="chip" data-type="POLICE_STATION">Police Stations</button>
+            <button class="chip" data-type="WOMEN_DESK">Women Desks</button>
+            <button class="chip" data-type="HOSPITAL">Hospitals</button>
+            <button class="chip" data-type="FIRE_STATION">Fire Stations</button>
+            <button class="chip" data-type="PHARMACY_24X7">24×7 Pharmacies</button>
+            <button class="chip" data-type="SHELTER">Shelters</button>
+          </div>
+          <div class="flex gap-2">
+            <select class="select" id="dirCity" style="width:150px;padding:7px 10px">
+              <option value="ALL">All Cities</option>
+            </select>
+            <input class="input" id="dirSearch" placeholder="Search name or address..." style="width:210px;padding:7px 10px">
+          </div>
+        </div>
+      </div>
+
+      <h2 class="card-title mb-3">Verified Emergency Facilities <span class="badge badge-blue" id="placesCount">0</span></h2>
+      <section class="grid-3" id="placesGrid"></section>
+
+      <div class="mt-5">
+        <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap;gap:10px">
+          <h2 class="card-title">National &amp; Specialist Helplines <span class="badge badge-red" id="helplinesCount">0</span></h2>
+          <input class="input" id="hlSearch" placeholder="Filter helpline (e.g. cyber, women, rail)" style="width:260px;padding:7px 10px">
+        </div>
+        <section class="grid-3" id="helplinesList"></section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="appMobileNav"></nav>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  RakshaLayout.init('directory', 'Directory & Helplines');
+
+  let activeType = 'ALL';
+  const loc = RakshaAPI.getSavedLocation();
+
+  const dirCity = document.getElementById('dirCity');
+  RakshaAPI.get('/api/places/cities').then(cities => {
+    cities.forEach(c => dirCity.add(new Option(c, c)));
+  }).catch(() => {});
+
+  document.querySelectorAll('#typeChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#typeChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeType = btn.dataset.type;
+      loadPlaces();
+    });
+  });
+
+  async function loadPlaces() {
+    const city = dirCity.value;
+    const q = document.getElementById('dirSearch').value.trim();
+    const params = new URLSearchParams({ lat: loc.lat, lng: loc.lng });
+    if (activeType !== 'ALL') params.set('type', activeType);
+    if (city !== 'ALL') params.set('city', city);
+    if (q) params.set('q', q);
+
+    const list = await RakshaAPI.get('/api/places?' + params.toString());
+    document.getElementById('placesCount').textContent = list.length;
+
+    const grid = document.getElementById('placesGrid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="card empty-state" style="grid-column:1/-1"><b>No places found</b>Try changing your city or search filter.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(p => `
+      <div class="card flex-col justify-between gap-3">
+        <div>
+          <div class="flex justify-between items-center gap-2 mb-3">
+            <span class="badge ${p.type === 'WOMEN_DESK' ? 'badge-red' : (p.type === 'HOSPITAL' ? 'badge-green' : 'badge-blue')}">${RakshaAPI.categoryLabel(p.type)}</span>
+            <span class="mono text-xs text-muted">${p.distanceKm != null ? p.distanceKm + ' km' : ''}</span>
+          </div>
+          <div style="font-weight:700;font-size:0.96rem">${RakshaAPI.escapeHtml(p.name)}</div>
+          <div class="text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(p.address || '')}</div>
+          <div class="text-xs text-muted mt-2">${RakshaAPI.escapeHtml(p.city)}, ${RakshaAPI.escapeHtml(p.state || '')} ${p.hasWomenHelpdesk ? '· <span style="color:var(--emerald)">Women Desk</span>' : ''}</div>
+        </div>
+        <div class="flex gap-2">
+          <a href="tel:${RakshaAPI.escapeHtml(p.phone || '112')}" class="btn btn-danger btn-sm btn-block">Call ${RakshaAPI.escapeHtml(p.phone || '112')}</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}" target="_blank" class="btn btn-ghost btn-sm">Maps</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadHelplines() {
+    const q = document.getElementById('hlSearch').value.trim();
+    const list = await RakshaAPI.get('/api/helplines' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    document.getElementById('helplinesCount').textContent = list.length;
+    document.getElementById('helplinesList').innerHTML = list.map(h => `
+      <div class="card" style="padding:16px">
+        <div class="flex justify-between items-center">
+          <span class="mono" style="font-size:1.35rem;font-weight:800;color:var(--crimson)">${RakshaAPI.escapeHtml(h.number)}</span>
+          <span class="badge badge-slate">${RakshaAPI.categoryLabel(h.category)}</span>
+        </div>
+        <div style="font-weight:700;margin-top:6px">${RakshaAPI.escapeHtml(h.title)}</div>
+        <div class="text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(h.description || '')}</div>
+        <div class="flex justify-between items-center mt-3">
+          <span class="text-xs text-muted">${RakshaAPI.escapeHtml(h.stateScope || 'All India')} · 24×7</span>
+          <a href="tel:${RakshaAPI.escapeHtml(h.number)}" class="btn btn-primary btn-sm">Dial Now</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  dirCity.addEventListener('change', loadPlaces);
+  document.getElementById('dirSearch').addEventListener('input', () => { clearTimeout(window._dT); window._dT = setTimeout(loadPlaces, 220); });
+  document.getElementById('hlSearch').addEventListener('input', () => { clearTimeout(window._hT); window._hT = setTimeout(loadHelplines, 220); });
+
+  loadPlaces();
+  loadHelplines();
+</script>
+</body>
+</html>

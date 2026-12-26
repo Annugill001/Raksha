@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safe Walk Check-In Timer — Raksha</title>
+  <link rel="stylesheet" href="/css/raksha.css">
+  <style>
+    .timer-display { font-family: var(--mono); font-size: clamp(2.8rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: 0.06em; margin: 14px 0; }
+    .progress-track { height: 10px; border-radius: 99px; background: var(--surface-muted); border: 1px solid var(--border); overflow: hidden; margin: 16px 0; }
+    .progress-fill { height: 100%; width: 100%; background: var(--emerald); transition: width 0.5s linear, background 0.3s; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar"></aside>
+  <div class="main-col">
+    <header class="topbar" id="appTopbar"></header>
+    <main class="page-content">
+      <div id="authGate" class="banner banner-amber hidden">
+        <div><strong>Sign in required</strong> to run automated Safe Walk check-in timers backed by the Java scheduler.</div>
+        <a href="/login.html?next=/safewalk.html" class="btn btn-warning btn-sm">Sign In</a>
+      </div>
+
+      <section class="grid-2">
+        <!-- Active Timer / Start Form -->
+        <div class="card" id="activeCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Active Safe Walk Session</h2>
+              <p class="card-subtitle">Spring Scheduler auto-triggers SOS if check-in expires</p>
+            </div>
+            <span class="badge badge-slate" id="walkStatusBadge">Idle</span>
+          </div>
+
+          <div id="noActiveState">
+            <form id="startWalkForm">
+              <div class="form-group">
+                <label class="form-label">Trip Name</label>
+                <input class="input" id="swTitle" placeholder="e.g., Walk from Metro to Hostel" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Starting Point</label>
+                  <input class="input" id="swStart" placeholder="Current location">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Destination</label>
+                  <input class="input" id="swDest" placeholder="Home / Office" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Expected Check-In Duration (minutes)</label>
+                <div class="chip-row mb-3" id="durationChips">
+                  <button type="button" class="chip" data-min="1">1m (Demo)</button>
+                  <button type="button" class="chip" data-min="5">5m</button>
+                  <button type="button" class="chip active" data-min="15">15m</button>
+                  <button type="button" class="chip" data-min="30">30m</button>
+                  <button type="button" class="chip" data-min="45">45m</button>
+                  <button type="button" class="chip" data-min="60">60m</button>
+                </div>
+                <input class="input" id="swMins" type="number" min="1" max="360" value="15" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Notes (Optional)</label>
+                <input class="input" id="swNotes" placeholder="Cab plate number, route, etc.">
+              </div>
+              <button type="submit" class="btn btn-success btn-block btn-lg">Start Safe Walk Timer</button>
+            </form>
+          </div>
+
+          <div id="runningState" class="hidden" style="text-align:center;padding:12px 0">
+            <div class="text-sm text-secondary" id="runTitle" style="font-weight:700"></div>
+            <div class="text-xs text-muted mt-2" id="runRoute"></div>
+            <div class="timer-display" id="countdownDisplay">00:00</div>
+            <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+            <div class="text-xs text-muted mb-4" id="deadlineText"></div>
+            <div class="flex gap-2" style="flex-wrap:wrap">
+              <button class="btn btn-success btn-block btn-lg" id="btnCheckIn">I'm Safe — Check In</button>
+              <button class="btn btn-primary" id="btnExtend" style="flex:1">Extend +10m</button>
+              <button class="btn btn-ghost" id="btnCancelWalk" style="flex:1">Cancel</button>
+            </div>
+            <button class="btn btn-danger btn-sm mt-3" id="btnSimulateOverdue">Test Auto-SOS Escalation Now</button>
+          </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">How Automated Escalation Works</h2>
+          </div>
+          <div class="flex-col gap-3 text-sm text-secondary">
+            <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
+              <strong style="color:var(--text)">1. Persisted Check-In Deadline</strong>
+              <div class="mt-2">Your trip is stored in the <code class="mono">safe_walk_sessions</code> table with start coordinates, destination, and deadline timestamp.</div>
+            </div>
+            <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
+              <strong style="color:var(--text)">2. Java Background Scanner</strong>
+              <div class="mt-2">Every 30 seconds, Spring Boot's <code class="mono">@Scheduled</code> job checks for active sessions whose deadline has passed.</div>
+            </div>
+            <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
+              <strong style="color:var(--text)">3. Automatic SOS Creation</strong>
+              <div class="mt-2">If you miss check-in, the session becomes <span class="badge badge-red">OVERDUE_ALERTED</span> and a <code class="mono">MISSED_CHECKIN</code> SOS alert is automatically logged in <code class="mono">sos_alerts</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Table -->
+      <section class="card mt-5">
+        <div class="card-header">
+          <h2 class="card-title">Safe Walk History</h2>
+          <span class="badge badge-slate" id="historyCount">0 sessions</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Trip</th>
+                <th>Route</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Started</th>
+              </tr>
+            </thead>
+            <tbody id="walkHistoryBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="appMobileNav"></nav>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  RakshaLayout.init('safewalk', 'Safe Walk Timer');
+
+  let activeSession = null;
+  let tickTimer = null;
+
+  document.querySelectorAll('#durationChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#durationChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('swMins').value = btn.dataset.min;
+    });
+  });
+
+  if (!RakshaAPI.isLoggedIn()) {
+    document.getElementById('authGate').classList.remove('hidden');
+  } else {
+    loadAll();
+  }
+
+  async function loadAll() {
+    await Promise.all([loadActive(), loadHistory()]);
+  }
+
+  async function loadActive() {
+    try {
+      const res = await RakshaAPI.get('/api/safewalk/active');
+      if (res && res.active) {
+        activeSession = res;
+        renderRunning();
+      } else {
+        activeSession = null;
+        if (tickTimer) clearInterval(tickTimer);
+        document.getElementById('noActiveState').classList.remove('hidden');
+        document.getElementById('runningState').classList.add('hidden');
+        const b = document.getElementById('walkStatusBadge');
+        b.className = 'badge badge-slate'; b.textContent = 'Idle';
+      }
+    } catch {}
+  }
+
+  function renderRunning() {
+    document.getElementById('noActiveState').classList.add('hidden');
+    document.getElementById('runningState').classList.remove('hidden');
+    const b = document.getElementById('walkStatusBadge');
+    b.className = 'badge badge-green'; b.textContent = 'Active';
+
+    document.getElementById('runTitle').textContent = activeSession.title;
+    document.getElementById('runRoute').textContent = `${activeSession.startLocation || 'Start'} → ${activeSession.destination || 'Destination'}`;
+    document.getElementById('deadlineText').textContent = 'Deadline: ' + RakshaAPI.formatDate(activeSession.checkInDeadline);
+
+    const startMs = new Date(activeSession.startedAt).getTime();
+    const endMs = new Date(activeSession.checkInDeadline).getTime();
+    const totalMs = Math.max(1000, endMs - startMs);
+
+    if (tickTimer) clearInterval(tickTimer);
+    const updateTick = () => {
+      const remMs = endMs - Date.now();
+      if (remMs <= 0) {
+        document.getElementById('countdownDisplay').textContent = '00:00';
+        document.getElementById('progressBar').style.width = '0%';
+        document.getElementById('progressBar').style.background = 'var(--crimson)';
+        b.className = 'badge badge-red'; b.textContent = 'Overdue!';
+        clearInterval(tickTimer);
+        setTimeout(loadAll, 2000);
+        return;
+      }
+      const totalSec = Math.floor(remMs / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      document.getElementById('countdownDisplay').textContent = `${m}:${s}`;
+      const pct = Math.min(100, (remMs / totalMs) * 100);
+      const bar = document.getElementById('progressBar');
+      bar.style.width = pct + '%';
+      bar.style.background = pct < 20 ? 'var(--crimson)' : (pct < 45 ? 'var(--amber)' : 'var(--emerald)');
+    };
+    updateTick();
+    tickTimer = setInterval(updateTick, 500);
+  }
+
+  async function loadHistory() {
+    try {
+      const list = await RakshaAPI.get('/api/safewalk/history');
+      document.getElementById('historyCount').textContent = `${list.length} sessions`;
+      const body = document.getElementById('walkHistoryBody');
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:24px">No Safe Walk sessions recorded yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(s => `
+        <tr>
+          <td><strong>${RakshaAPI.escapeHtml(s.title)}</strong></td>
+          <td class="text-secondary">${RakshaAPI.escapeHtml(s.startLocation || '—')} → ${RakshaAPI.escapeHtml(s.destination || '—')}</td>
+          <td class="mono">${s.expectedMinutes}m</td>
+          <td><span class="badge ${RakshaAPI.statusBadgeClass(s.status)}">${s.status.replace('_', ' ')}</span></td>
+          <td class="text-xs text-muted">${RakshaAPI.formatDate(s.startedAt)}</td>
+        </tr>
+      `).join('');
+    } catch {}
+  }
+
+  document.getElementById('startWalkForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!RakshaAPI.isLoggedIn()) { location.href = '/login.html?next=/safewalk.html'; return; }
+    const loc = RakshaAPI.getSavedLocation();
+    try {
+      await RakshaAPI.post('/api/safewalk/start', {
+        title: document.getElementById('swTitle').value.trim(),
+        startLocation: document.getElementById('swStart').value.trim() || loc.city || 'Current Location',
+        destination: document.getElementById('swDest').value.trim(),
+        expectedMinutes: parseInt(document.getElementById('swMins').value, 10),
+        notes: document.getElementById('swNotes').value.trim(),
+        startLat: loc.lat, startLng: loc.lng
+      });
+      RakshaAPI.toast('Safe Walk timer started!', 'success');
+      loadAll();
+    } catch (err) { RakshaAPI.toast(err.message, 'error'); }
+  });
+
+  document.getElementById('btnCheckIn').addEventListener('click', async () => {
+    if (!activeSession) return;
+    await RakshaAPI.post(`/api/safewalk/${activeSession.id}/checkin`);
+    RakshaAPI.toast('Checked in safe! Great job.', 'success');
+    loadAll();
+  });
+
+  document.getElementById('btnExtend').addEventListener('click', async () => {
+    if (!activeSession) return;
+    await RakshaAPI.post(`/api/safewalk/${activeSession.id}/extend`, { minutes: 10 });
+    RakshaAPI.toast('Extended timer by +10 minutes.', 'info');
+    loadActive();
+  });
+
+  document.getElementById('btnCancelWalk').addEventListener('click', async () => {
+    if (!activeSession) return;
+    await RakshaAPI.post(`/api/safewalk/${activeSession.id}/cancel`);
+    RakshaAPI.toast('Safe Walk session cancelled.', 'info');
+    loadAll();
+  });
+
+  document.getElementById('btnSimulateOverdue').addEventListener('click', async () => {
+    if (!activeSession) return;
+    await RakshaAPI.post(`/api/safewalk/${activeSession.id}/trigger-overdue`);
+    RakshaAPI.toast('Overdue auto-SOS alert triggered & saved in DB!', 'error', 5000);
+    loadAll();
+  });
+</script>
+</body>
+</html>

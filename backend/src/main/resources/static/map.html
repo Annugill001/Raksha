@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Safety Map &amp; Reports — Raksha</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/css/raksha.css">
+  <style>
+    .map-layout { display: grid; grid-template-columns: 1fr 390px; gap: 18px; align-items: start; }
+    #safetyMap { height: 560px; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); }
+    .reports-feed { max-height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .report-card { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--text-secondary); margin-top: 10px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    @media (max-width: 1080px) { .map-layout { grid-template-columns: 1fr; } #safetyMap { height: 390px; } }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar"></aside>
+  <div class="main-col">
+    <header class="topbar" id="appTopbar"></header>
+    <main class="page-content">
+      <div class="card mb-4" style="padding:14px 18px">
+        <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:10px">
+          <div class="flex items-center gap-2" style="flex-wrap:wrap">
+            <select class="select" id="filterCity" style="width:155px;padding:7px 10px">
+              <option value="ALL">All Cities</option>
+            </select>
+            <select class="select" id="filterCategory" style="width:175px;padding:7px 10px">
+              <option value="ALL">All Categories</option>
+              <option value="POOR_LIGHTING">Poor Lighting</option>
+              <option value="HARASSMENT">Harassment</option>
+              <option value="THEFT">Theft / Snatching</option>
+              <option value="UNSAFE_TRANSIT">Unsafe Transit</option>
+              <option value="SUSPICIOUS_ACTIVITY">Suspicious Activity</option>
+              <option value="STRAY_HAZARD">Stray Hazard</option>
+              <option value="SAFE_SPOT">Safe Spot</option>
+            </select>
+            <input class="input" id="filterSearch" placeholder="Search area or report..." style="width:200px;padding:7px 10px">
+          </div>
+          <button class="btn btn-danger btn-sm" id="btnOpenReport">+ Submit Report</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="card" style="padding:14px">
+          <div id="safetyMap"></div>
+          <div class="legend">
+            <span><i class="legend-dot" style="background:#10b981"></i>Safe Zone / Safe Spot</span>
+            <span><i class="legend-dot" style="background:#f59e0b"></i>Moderate / Caution Zone</span>
+            <span><i class="legend-dot" style="background:#ef4444"></i>High Risk / Hazard Report</span>
+            <span><i class="legend-dot" style="background:#3b82f6"></i>Police / Hospital</span>
+            <span class="text-muted">Tip: Click anywhere on the map to prefill report coordinates.</span>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px">
+          <div class="card-header" style="margin-bottom:12px">
+            <h2 class="card-title">Community Reports</h2>
+            <span class="badge badge-blue" id="reportCountBadge">0</span>
+          </div>
+          <div class="reports-feed" id="reportsFeed"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="appMobileNav"></nav>
+</div>
+
+<!-- Submit Report Modal -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <div class="card-header">
+      <h2 class="card-title">Submit Safety Report</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeReportModal()">Close</button>
+    </div>
+    <form id="reportForm">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="input" id="rpTitle" placeholder="e.g., Broken streetlights near metro exit" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="select" id="rpCategory">
+            <option value="POOR_LIGHTING">Poor Lighting</option>
+            <option value="HARASSMENT">Harassment</option>
+            <option value="THEFT">Theft / Snatching</option>
+            <option value="UNSAFE_TRANSIT">Unsafe Transit</option>
+            <option value="SUSPICIOUS_ACTIVITY">Suspicious Activity</option>
+            <option value="STRAY_HAZARD">Stray Hazard</option>
+            <option value="SAFE_SPOT">Verified Safe Spot</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity</label>
+          <select class="select" id="rpSeverity">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Area / Landmark</label>
+          <input class="input" id="rpArea" placeholder="Sector, Chowk, Metro gate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select class="select" id="rpCity"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Latitude</label>
+          <input class="input mono" id="rpLat" type="number" step="any" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Longitude</label>
+          <input class="input mono" id="rpLng" type="number" step="any" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="textarea" id="rpDesc" placeholder="Share helpful safety details for others nearby..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-danger btn-block">Save Report to Database</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/layout.js"></script>
+<script>
+  RakshaLayout.init('map', 'Live Safety Map & Reports');
+
+  const loc = RakshaAPI.getSavedLocation();
+  const map = L.map('safetyMap').setView([loc.lat, loc.lng], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  const zonesLayer = L.layerGroup().addTo(map);
+  const placesLayer = L.layerGroup().addTo(map);
+  const reportsLayer = L.layerGroup().addTo(map);
+
+  const filterCity = document.getElementById('filterCity');
+  const rpCity = document.getElementById('rpCity');
+  Object.keys(RakshaAPI.CITY_PRESETS).forEach(city => {
+    const o1 = new Option(city, city); filterCity.add(o1);
+    const o2 = new Option(city, city); if (city === loc.city) o2.selected = true; rpCity.add(o2);
+  });
+
+  document.getElementById('rpLat').value = loc.lat.toFixed(5);
+  document.getElementById('rpLng').value = loc.lng.toFixed(5);
+
+  map.on('click', (e) => {
+    document.getElementById('rpLat').value = e.latlng.lat.toFixed(5);
+    document.getElementById('rpLng').value = e.latlng.lng.toFixed(5);
+    RakshaAPI.toast(`Selected coordinates: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`, 'info', 2200);
+  });
+
+  function openReportModal() {
+    if (!RakshaAPI.isLoggedIn()) {
+      RakshaAPI.toast('Please sign in to submit a safety report.', 'warn');
+      setTimeout(() => location.href = '/login.html?next=/map.html', 700);
+      return;
+    }
+    document.getElementById('reportModal').classList.add('open');
+  }
+  function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
+  document.getElementById('btnOpenReport').addEventListener('click', openReportModal);
+
+  async function loadMapData() {
+    const city = filterCity.value;
+    const cat = document.getElementById('filterCategory').value;
+    const q = document.getElementById('filterSearch').value.trim();
+
+    if (city !== 'ALL' && RakshaAPI.CITY_PRESETS[city]) {
+      const p = RakshaAPI.CITY_PRESETS[city];
+      map.setView([p.lat, p.lng], 12);
+    }
+
+    // Load Zones
+    const zones = await RakshaAPI.get('/api/zones' + (city !== 'ALL' ? '?city=' + encodeURIComponent(city) : ''));
+    zonesLayer.clearLayers();
+    zones.forEach(z => {
+      const color = z.safetyScore >= 82 ? '#10b981' : (z.safetyScore >= 68 ? '#f59e0b' : '#ef4444');
+      L.circle([z.centerLat, z.centerLng], {
+        radius: z.radiusMeters, color, fillColor: color, fillOpacity: 0.16, weight: 1.5
+      }).bindPopup(`
+        <strong>${RakshaAPI.escapeHtml(z.name)}</strong><br>
+        Score: <b>${z.safetyScore}/100</b> (${z.riskLevel})<br>
+        Lighting: ${z.lightingRating} · Patrol: ${z.patrolFrequency}<br>
+        <small>${RakshaAPI.escapeHtml(z.notes || '')}</small>
+      `).addTo(zonesLayer);
+    });
+
+    // Load Emergency Places
+    const places = await RakshaAPI.get('/api/places' + (city !== 'ALL' ? '?city=' + encodeURIComponent(city) : ''));
+    placesLayer.clearLayers();
+    places.forEach(p => {
+      const isPolice = p.type === 'POLICE_STATION' || p.type === 'WOMEN_DESK';
+      L.circleMarker([p.latitude, p.longitude], {
+        radius: 6, color: '#fff', weight: 1.5, fillColor: isPolice ? '#3b82f6' : '#06b6d4', fillOpacity: 0.95
+      }).bindPopup(`
+        <strong>${RakshaAPI.escapeHtml(p.name)}</strong><br>
+        ${RakshaAPI.categoryLabel(p.type)}<br>
+        ${RakshaAPI.escapeHtml(p.address || '')}<br>
+        <a href="tel:${RakshaAPI.escapeHtml(p.phone || '112')}" style="color:#60a5fa;font-weight:700">Call ${RakshaAPI.escapeHtml(p.phone || '112')}</a>
+      `).addTo(placesLayer);
+    });
+
+    // Load Reports
+    const params = new URLSearchParams();
+    if (city !== 'ALL') params.set('city', city);
+    if (cat !== 'ALL') params.set('category', cat);
+    if (q) params.set('q', q);
+    const reports = await RakshaAPI.get('/api/reports?' + params.toString());
+
+    reportsLayer.clearLayers();
+    document.getElementById('reportCountBadge').textContent = reports.length;
+
+    reports.forEach(r => {
+      const isSafe = r.category === 'SAFE_SPOT';
+      L.circleMarker([r.latitude, r.longitude], {
+        radius: 8, color: '#080d16', weight: 2,
+        fillColor: isSafe ? '#10b981' : (r.severity === 'CRITICAL' || r.severity === 'HIGH' ? '#ef4444' : '#f59e0b'),
+        fillOpacity: 0.95
+      }).bindPopup(`
+        <strong>${RakshaAPI.escapeHtml(r.title)}</strong><br>
+        ${RakshaAPI.categoryLabel(r.category)} · ${r.severity}<br>
+        <small>${RakshaAPI.escapeHtml(r.description)}</small><br>
+        <b>${r.upvotes} upvotes</b> · ${r.verified ? 'Verified' : 'Community'}
+      `).addTo(reportsLayer);
+    });
+
+    const feed = document.getElementById('reportsFeed');
+    if (!reports.length) {
+      feed.innerHTML = '<div class="empty-state"><b>No matching reports</b>Try clearing filters or submit the first report here.</div>';
+      return;
+    }
+
+    feed.innerHTML = reports.map(r => `
+      <div class="report-card">
+        <div class="flex justify-between items-center gap-2">
+          <span class="badge ${RakshaAPI.statusBadgeClass(r.category === 'SAFE_SPOT' ? 'SAFE_SPOT' : r.severity)}">${RakshaAPI.categoryLabel(r.category)}</span>
+          <span class="text-xs text-muted">${RakshaAPI.timeAgo(r.createdAt)}</span>
+        </div>
+        <div style="font-weight:700;font-size:0.9rem;margin-top:7px">${RakshaAPI.escapeHtml(r.title)}</div>
+        <div class="text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(r.description)}</div>
+        <div class="flex justify-between items-center mt-3">
+          <span class="text-xs text-muted">${RakshaAPI.escapeHtml(r.areaName || '')}, ${RakshaAPI.escapeHtml(r.city)} ${r.verified ? '· <span style="color:var(--emerald)">Verified</span>' : ''}</span>
+          <div class="flex gap-2">
+            <button class="btn ${r.voted ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="toggleVote(${r.id})" style="padding:4px 9px">▲ ${r.upvotes}</button>
+            ${r.canDelete ? `<button class="btn btn-ghost btn-sm" onclick="deleteReport(${r.id})" style="padding:4px 8px;color:var(--crimson)">×</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function toggleVote(id) {
+    if (!RakshaAPI.isLoggedIn()) { RakshaAPI.toast('Sign in to upvote reports.', 'warn'); return; }
+    try {
+      await RakshaAPI.post(`/api/reports/${id}/upvote`);
+      loadMapData();
+    } catch (e) { RakshaAPI.toast(e.message, 'error'); }
+  }
+
+  async function deleteReport(id) {
+    if (!confirm('Delete this report?')) return;
+    try {
+      await RakshaAPI.del(`/api/reports/${id}`);
+      RakshaAPI.toast('Report removed.', 'success');
+      loadMapData();
+    } catch (e) { RakshaAPI.toast(e.message, 'error'); }
+  }
+
+  document.getElementById('reportForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await RakshaAPI.post('/api/reports', {
+        title: document.getElementById('rpTitle').value.trim(),
+        category: document.getElementById('rpCategory').value,
+        severity: document.getElementById('rpSeverity').value,
+        areaName: document.getElementById('rpArea').value.trim(),
+        city: document.getElementById('rpCity').value,
+        latitude: parseFloat(document.getElementById('rpLat').value),
+        longitude: parseFloat(document.getElementById('rpLng').value),
+        description: document.getElementById('rpDesc').value.trim()
+      });
+      closeReportModal();
+      e.target.reset();
+      RakshaAPI.toast('Report saved! Nearby safety zone score recalculated.', 'success');
+      loadMapData();
+    } catch (err) { RakshaAPI.toast(err.message, 'error'); }
+  });
+
+  filterCity.addEventListener('change', loadMapData);
+  document.getElementById('filterCategory').addEventListener('change', loadMapData);
+  document.getElementById('filterSearch').addEventListener('input', () => {
+    clearTimeout(window._qT);
+    window._qT = setTimeout(loadMapData, 250);
+  });
+
+  loadMapData();
+</script>
+</body>
+</html>
