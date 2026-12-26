@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raksha-app-v2.1';
+const CACHE_NAME = 'raksha-app-v2.2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Live Safety Map &amp; Reports — Raksha</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="manifest" href="/manifest.json">
@@ -21,7 +21,8 @@
     .report-card { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
     .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--text-secondary); margin-top: 10px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-    @media (max-width: 1080px) { .map-layout { grid-template-columns: 1fr; } #safetyMap { height: 390px; } }
+    @media (max-width: 1080px) { .map-layout { grid-template-columns: 1fr; } #safetyMap { height: 360px; } }
+    @media (max-width: 560px) { #safetyMap { height: 300px; } .reports-feed { max-height: 440px; } }
   </style>
 </head>
 <body>
@@ -30,13 +31,13 @@
   <div class="main-col">
     <header class="topbar" id="appTopbar"></header>
     <main class="page-content">
-      <div class="card mb-4" style="padding:14px 18px">
-        <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:10px">
-          <div class="flex items-center gap-2" style="flex-wrap:wrap">
-            <select class="select" id="filterCity" style="width:155px;padding:7px 10px">
+      <div class="card mb-4" style="padding:14px 16px">
+        <div class="filter-bar">
+          <div class="filter-bar-inputs">
+            <select class="select" id="filterCity">
               <option value="ALL">All Cities</option>
             </select>
-            <select class="select" id="filterCategory" style="width:175px;padding:7px 10px">
+            <select class="select" id="filterCategory">
               <option value="ALL">All Categories</option>
               <option value="POOR_LIGHTING">Poor Lighting</option>
               <option value="HARASSMENT">Harassment</option>
@@ -46,7 +47,7 @@
               <option value="STRAY_HAZARD">Stray Hazard</option>
               <option value="SAFE_SPOT">Safe Spot</option>
             </select>
-            <input class="input" id="filterSearch" placeholder="Search area or report..." style="width:200px;padding:7px 10px">
+            <input class="input" id="filterSearch" placeholder="Search area or report...">
           </div>
           <div class="flex gap-2">
             <button class="btn btn-primary btn-sm" id="btnLocateMe">Locate Me</button>
@@ -149,7 +150,7 @@
 <script src="/js/tools.js"></script>
 <script src="/js/layout.js"></script>
 <script>
-  RakshaLayout.init('map', 'Live Safety Map & Reports');
+  RakshaLayout.init('map', 'Safety Map');
 
   const loc = RakshaAPI.getSavedLocation();
   const map = L.map('safetyMap').setView([loc.lat, loc.lng], 12);

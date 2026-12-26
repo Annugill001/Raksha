@@ -71,7 +71,8 @@ window.RakshaLayout = (function () {
     const topbarEl = document.getElementById('appTopbar');
     if (topbarEl) {
       topbarEl.innerHTML = `
-        <div class="topbar-title-group">
+        <div class="topbar-title-group flex items-center gap-2">
+          <a href="/index.html" class="brand-mark mobile-only-mark" style="width:30px;height:30px;border-radius:9px;display:none" aria-label="Raksha">${ICONS.shield}</a>
           <h1>${RakshaAPI.escapeHtml(pageTitle)}</h1>
         </div>
         <div class="topbar-actions">

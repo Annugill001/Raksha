@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Directory &amp; Helplines — Raksha</title>
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
@@ -21,7 +21,7 @@
     <header class="topbar" id="appTopbar"></header>
     <main class="page-content">
       <div class="card mb-4">
-        <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:12px">
+        <div class="filter-bar">
           <div class="chip-row" id="typeChips">
             <button class="chip active" data-type="ALL">All Places</button>
             <button class="chip" data-type="POLICE_STATION">Police Stations</button>
@@ -31,11 +31,11 @@
             <button class="chip" data-type="PHARMACY_24X7">24×7 Pharmacies</button>
             <button class="chip" data-type="SHELTER">Shelters</button>
           </div>
-          <div class="flex gap-2">
-            <select class="select" id="dirCity" style="width:150px;padding:7px 10px">
+          <div class="filter-bar-inputs">
+            <select class="select" id="dirCity">
               <option value="ALL">All Cities</option>
             </select>
-            <input class="input" id="dirSearch" placeholder="Search name or address..." style="width:210px;padding:7px 10px">
+            <input class="input" id="dirSearch" placeholder="Search name or address...">
           </div>
         </div>
       </div>
@@ -44,11 +44,13 @@
       <section class="grid-3" id="placesGrid"></section>
 
       <div class="mt-5">
-        <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap;gap:10px">
+        <div class="filter-bar mb-3">
           <h2 class="card-title">National &amp; Specialist Helplines <span class="badge badge-red" id="helplinesCount">0</span></h2>
-          <input class="input" id="hlSearch" placeholder="Filter helpline (e.g. cyber, women, rail)" style="width:260px;padding:7px 10px">
+          <div class="filter-bar-inputs" style="max-width:320px;width:100%">
+            <input class="input" id="hlSearch" placeholder="Filter helpline (cyber, women, rail)">
+          </div>
         </div>
-        <section class="grid-3" id="helplinesList"></section>
+        <section class="grid-3 compact-2-mobile" id="helplinesList"></section>
       </div>
     </main>
   </div>
@@ -119,14 +121,16 @@
     const list = await RakshaAPI.get('/api/helplines' + (q ? '?q=' + encodeURIComponent(q) : ''));
     document.getElementById('helplinesCount').textContent = list.length;
     document.getElementById('helplinesList').innerHTML = list.map(h => `
-      <div class="card" style="padding:16px">
-        <div class="flex justify-between items-center">
-          <span class="mono" style="font-size:1.35rem;font-weight:800;color:var(--crimson)">${RakshaAPI.escapeHtml(h.number)}</span>
-          <span class="badge badge-slate">${RakshaAPI.categoryLabel(h.category)}</span>
+      <div class="card helpline-card" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+        <div>
+          <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:6px">
+            <span class="mono helpline-num" style="font-size:1.25rem;font-weight:800;color:var(--crimson)">${RakshaAPI.escapeHtml(h.number)}</span>
+            <span class="badge badge-slate" style="font-size:0.64rem">${RakshaAPI.categoryLabel(h.category)}</span>
+          </div>
+          <div style="font-weight:700;font-size:0.88rem;margin-top:6px;line-height:1.3">${RakshaAPI.escapeHtml(h.title)}</div>
+          <div class="text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(h.description || '')}</div>
         </div>
-        <div style="font-weight:700;margin-top:6px">${RakshaAPI.escapeHtml(h.title)}</div>
-        <div class="text-xs text-secondary mt-2">${RakshaAPI.escapeHtml(h.description || '')}</div>
-        <div class="flex justify-between items-center mt-3">
+        <div class="flex justify-between items-center mt-2" style="flex-wrap:wrap;gap:8px">
           <span class="text-xs text-muted">${RakshaAPI.escapeHtml(h.stateScope || 'All India')} · 24×7</span>
           <a href="tel:${RakshaAPI.escapeHtml(h.number)}" class="btn btn-primary btn-sm">Dial Now</a>
         </div>
