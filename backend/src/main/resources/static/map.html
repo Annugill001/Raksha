@@ -40,7 +40,10 @@
             </select>
             <input class="input" id="filterSearch" placeholder="Search area or report..." style="width:200px;padding:7px 10px">
           </div>
-          <button class="btn btn-danger btn-sm" id="btnOpenReport">+ Submit Report</button>
+          <div class="flex gap-2">
+            <button class="btn btn-primary btn-sm" id="btnLocateMe">Locate Me</button>
+            <button class="btn btn-danger btn-sm" id="btnOpenReport">+ Submit Report</button>
+          </div>
         </div>
       </div>
 
@@ -149,7 +152,50 @@
 
   const zonesLayer = L.layerGroup().addTo(map);
   const placesLayer = L.layerGroup().addTo(map);
+  const osmLiveLayer = L.layerGroup().addTo(map);
   const reportsLayer = L.layerGroup().addTo(map);
+  const userMarkerLayer = L.layerGroup().addTo(map);
+
+  async function showLiveUserAndOsm(targetLoc, recenter = true) {
+    userMarkerLayer.clearLayers();
+    L.circle([targetLoc.lat, targetLoc.lng], {
+      radius: Math.min(800, Math.max(40, targetLoc.accuracy || 120)),
+      color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 0.14, weight: 1.5
+    }).addTo(userMarkerLayer);
+    L.circleMarker([targetLoc.lat, targetLoc.lng], {
+      radius: 8, color: '#fff', weight: 2.5, fillColor: '#3b82f6', fillOpacity: 1
+    }).bindPopup(`<strong>${targetLoc.source === 'gps' ? 'You Are Here (Live GPS)' : 'Selected Location'}</strong><br>${RakshaAPI.escapeHtml(targetLoc.label || targetLoc.city || '')}<br><span class="mono">${targetLoc.lat.toFixed(4)}, ${targetLoc.lng.toFixed(4)}</span>`).addTo(userMarkerLayer);
+
+    document.getElementById('rpLat').value = targetLoc.lat.toFixed(5);
+    document.getElementById('rpLng').value = targetLoc.lng.toFixed(5);
+    if (recenter) map.setView([targetLoc.lat, targetLoc.lng], 13);
+
+    const osm = await RakshaAPI.fetchLiveNearbyEmergency(targetLoc.lat, targetLoc.lng, 5000);
+    osmLiveLayer.clearLayers();
+    [...osm.police, ...osm.hospitals].forEach(p => {
+      const isPolice = p.type === 'POLICE_STATION';
+      L.circleMarker([p.latitude, p.longitude], {
+        radius: 6, color: '#fff', weight: 1.5, fillColor: isPolice ? '#3b82f6' : '#06b6d4', fillOpacity: 0.95
+      }).bindPopup(`
+        <strong>${RakshaAPI.escapeHtml(p.name)}</strong><br>
+        ${isPolice ? 'Live Police Station' : 'Live Hospital'} · <b>${RakshaAPI.formatDistance(p.distanceKm)}</b><br>
+        <small>${RakshaAPI.escapeHtml(p.address || '')}</small><br>
+        <a href="tel:${RakshaAPI.escapeHtml(p.phone || '112')}" style="color:#60a5fa;font-weight:700">Call ${RakshaAPI.escapeHtml(p.phone || '112')}</a>
+      `).addTo(osmLiveLayer);
+    });
+  }
+
+  async function locateLiveOnMap(silent = false) {
+    try {
+      const live = await RakshaAPI.detectLiveLocation();
+      await showLiveUserAndOsm(live, true);
+      if (!silent) RakshaAPI.toast(`Centered on live GPS: ${live.label || 'Active'}`, 'success');
+    } catch {
+      await showLiveUserAndOsm(loc, false);
+      if (!silent) RakshaAPI.toast('Allow browser location permission to center on your live GPS.', 'warn');
+    }
+  }
+  document.getElementById('btnLocateMe').addEventListener('click', () => locateLiveOnMap(false));
 
   const filterCity = document.getElementById('filterCity');
   const rpCity = document.getElementById('rpCity');
@@ -166,6 +212,7 @@
     document.getElementById('rpLng').value = e.latlng.lng.toFixed(5);
     RakshaAPI.toast(`Selected coordinates: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`, 'info', 2200);
   });
+  locateLiveOnMap(true);
 
   function openReportModal() {
     if (!RakshaAPI.isLoggedIn()) {
