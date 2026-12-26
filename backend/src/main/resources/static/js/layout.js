@@ -52,8 +52,20 @@ window.RakshaLayout = (function () {
           ` : `
             <a href="/login.html" class="btn btn-primary btn-block">Sign In / Sign Up</a>
           `}
+          <div class="made-by">
+            Made with <span class="heart" aria-hidden="true">♥</span> by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>
+          </div>
         </div>
       `;
+    }
+
+    const pageMain = document.querySelector('.page-content');
+    if (pageMain && !document.getElementById('rakshaCreditFooter')) {
+      const f = document.createElement('footer');
+      f.id = 'rakshaCreditFooter';
+      f.className = 'made-by made-by-footer';
+      f.innerHTML = 'Made with <span class="heart" aria-hidden="true">♥</span> by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a> · Raksha Safety Platform';
+      pageMain.appendChild(f);
     }
 
     const topbarEl = document.getElementById('appTopbar');
