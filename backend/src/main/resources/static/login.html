@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sign In &amp; Create Account — Raksha Personal Safety</title>
-  <meta name="description" content="Sign in or create your Raksha personal safety account for one-tap SOS alerts, live location sharing, Safe Walk check-ins, and verified emergency help across India.">
+  <title>Raksha - Login</title>
+  <meta name="description" content="Sign in or create your Raksha account for SOS alerts, location sharing, Safe Walk timers, and emergency helplines.">
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -17,7 +17,7 @@
 </head>
 <body class="auth-body">
   <section class="auth-showcase">
-    <img src="/images/raksha-poster.png" alt="Raksha — Be Safe. Be Strong. Be Fearless. Your Safety. Our Priority." class="auth-showcase-bg">
+    <img src="/images/raksha-poster.png" alt="Raksha - Be Safe. Be Strong. Be Fearless." class="auth-showcase-bg">
   </section>
 
   <section class="auth-panel">
@@ -29,7 +29,6 @@
 
       <div id="authError" class="banner banner-red hidden" style="padding:10px 12px;font-size:0.84rem;margin-bottom:14px"></div>
 
-      <!-- LOGIN FORM -->
       <form id="loginForm">
         <div class="form-group">
           <label class="form-label" for="loginEmail">Email Address</label>
@@ -42,23 +41,22 @@
             <button type="button" class="btn btn-ghost btn-sm" id="toggleLoginPw" style="min-width:58px">Show</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="loginSubmit">Sign In to Raksha</button>
+        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="loginSubmit">Sign In</button>
 
         <div class="mt-4" style="border-top:1px solid var(--border);padding-top:16px">
-          <button type="button" class="btn btn-ghost btn-block btn-sm" id="fillDemoUser">Try Demo User Account</button>
+          <button type="button" class="btn btn-ghost btn-block btn-sm" id="fillDemoUser">Use Demo Account</button>
         </div>
       </form>
 
-      <!-- SIGNUP FORM -->
       <form id="signupForm" class="hidden">
         <div class="form-group">
           <label class="form-label" for="suName">Full Name</label>
-          <input class="input" id="suName" type="text" placeholder="e.g., Meera Sharma" required>
+          <input class="input" id="suName" type="text" placeholder="Your name" required>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="suEmail">Email</label>
-            <input class="input" id="suEmail" type="email" placeholder="meera@example.com" required>
+            <input class="input" id="suEmail" type="email" placeholder="you@example.com" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="suPhone">Mobile Number</label>
@@ -67,7 +65,7 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="suCity">Primary City</label>
+            <label class="form-label" for="suCity">City</label>
             <select class="select" id="suCity">
               <option value="New Delhi">New Delhi</option>
               <option value="Mumbai">Mumbai</option>
@@ -97,14 +95,14 @@
           <input class="input" id="suPassword" type="password" placeholder="At least 6 characters" minlength="6" required>
           <div class="strength-bar"><div class="strength-fill" id="pwStrength"></div></div>
         </div>
-        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="signupSubmit">Create Raksha Account</button>
+        <button type="submit" class="btn btn-danger btn-block btn-lg mt-2" id="signupSubmit">Create Account</button>
       </form>
 
       <div class="text-xs text-muted mt-4" style="text-align:center">
-        Need emergency access immediately? <a href="/index.html">Open Safety Hub as Guest</a>
+        Need help right now? <a href="/index.html">Continue as Guest</a>
       </div>
       <div class="made-by" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
-        Made with <span class="heart" aria-hidden="true">♥</span> by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>
+        Made by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>
       </div>
     </div>
   </section>

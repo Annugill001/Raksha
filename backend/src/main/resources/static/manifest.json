@@ -1,7 +1,7 @@
 {
-  "name": "Raksha — Personal Safety Companion",
+  "name": "Raksha - Personal Safety App",
   "short_name": "Raksha",
-  "description": "One-tap emergency SOS, live GPS tracking, Safe Walk check-in timers, nearest police & hospital radar, and verified Indian helplines.",
+  "description": "Emergency SOS alerts, live location sharing, Safe Walk timer, nearby police & hospitals, and helplines.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
@@ -31,25 +31,25 @@
   ],
   "shortcuts": [
     {
-      "name": "SOS Safety Hub",
+      "name": "SOS",
       "short_name": "SOS",
       "url": "/index.html",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Live Safety Map",
+      "name": "Safety Map",
       "short_name": "Map",
       "url": "/map.html",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Safe Walk Timer",
+      "name": "Safe Walk",
       "short_name": "Safe Walk",
       "url": "/safewalk.html",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Emergency Helplines",
+      "name": "Helplines",
       "short_name": "Help",
       "url": "/directory.html",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]

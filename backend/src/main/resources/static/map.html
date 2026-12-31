@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Live Safety Map &amp; Reports — Raksha</title>
+  <title>Raksha - Safety Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
@@ -140,7 +140,7 @@
         <label class="form-label">Description</label>
         <textarea class="textarea" id="rpDesc" placeholder="Share helpful safety details for others nearby..." required></textarea>
       </div>
-      <button type="submit" class="btn btn-danger btn-block">Save Report to Database</button>
+      <button type="submit" class="btn btn-danger btn-block">Post Report</button>
     </form>
   </div>
 </div>
@@ -355,7 +355,7 @@
       });
       closeReportModal();
       e.target.reset();
-      RakshaAPI.toast('Report saved! Nearby safety zone score recalculated.', 'success');
+      RakshaAPI.toast('Report added.', 'success');
       loadMapData();
     } catch (err) { RakshaAPI.toast(err.message, 'error'); }
   });

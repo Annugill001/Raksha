@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Guardians &amp; SOS History — Raksha</title>
+  <title>Raksha - Contacts &amp; History</title>
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -21,17 +21,16 @@
     <header class="topbar" id="appTopbar"></header>
     <main class="page-content">
       <div id="authGate" class="banner banner-amber hidden">
-        <div><strong>Sign in required</strong> to manage your encrypted guardian vault and view SOS history.</div>
+        <div><strong>Sign in required</strong> to manage your emergency contacts and SOS history.</div>
         <a href="/login.html?next=/contacts.html" class="btn btn-warning btn-sm">Sign In</a>
       </div>
 
       <section class="grid-hero">
-        <!-- Add Guardian Form -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Add Emergency Contact</h2>
-              <p class="card-subtitle">Saved in Java database per account</p>
+              <h2 class="card-title">Add Contact</h2>
+              <p class="card-subtitle">Saved privately on your account</p>
             </div>
           </div>
           <form id="contactForm">
@@ -57,46 +56,44 @@
               <input class="input" id="cPhone" type="tel" placeholder="+91 98XXX XXXXX" required>
             </div>
             <div class="form-group">
-              <label class="form-label">Email (for SOS Alerts)</label>
-              <input class="input" id="cEmail" type="email" placeholder="Optional">
+              <label class="form-label">Email (optional)</label>
+              <input class="input" id="cEmail" type="email" placeholder="For email alerts">
             </div>
             <div class="form-group">
               <label class="flex items-center gap-2 text-sm text-secondary" style="cursor:pointer">
-                <input type="checkbox" id="cPrimary" style="width:auto"> Set as Primary Speed-Dial Contact
+                <input type="checkbox" id="cPrimary" style="width:auto"> Primary contact
               </label>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Save Contact to Vault</button>
+            <button type="submit" class="btn btn-primary btn-block">Save Contact</button>
           </form>
         </div>
 
-        <!-- Guardians List -->
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Trusted Guardians Vault</h2>
+            <h2 class="card-title">Emergency Contacts</h2>
             <span class="badge badge-blue" id="contactsCount">0</span>
           </div>
           <div id="contactsList" class="flex-col gap-3"></div>
         </div>
       </section>
 
-      <!-- SOS History Table -->
       <section class="card mt-5">
         <div class="card-header">
           <div>
-            <h2 class="card-title">SOS Alert History &amp; GPS Breadcrumb Trails</h2>
-            <p class="card-subtitle">Every SOS trigger and automated missed Safe Walk escalation</p>
+            <h2 class="card-title">SOS History</h2>
+            <p class="card-subtitle">Past alerts and missed check-ins</p>
           </div>
-          <button class="btn btn-ghost btn-sm" id="btnLogPing">+ Record GPS Ping</button>
+          <button class="btn btn-ghost btn-sm" id="btnLogPing">+ Save Location</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Code</th>
-                <th>Severity / Trigger</th>
+                <th>Type</th>
                 <th>Location</th>
                 <th>Status</th>
-                <th>Trail Points</th>
+                <th>Points</th>
                 <th>Date</th>
                 <th>Action</th>
               </tr>
@@ -106,10 +103,9 @@
         </div>
       </section>
 
-      <!-- Recent GPS Pings -->
       <section class="card mt-5">
         <div class="card-header">
-          <h2 class="card-title">Location Breadcrumb Log</h2>
+          <h2 class="card-title">Saved Location Pings</h2>
           <span class="badge badge-slate" id="crumbCount">0</span>
         </div>
         <div class="table-wrap">
@@ -135,7 +131,7 @@
 <script src="/js/tools.js"></script>
 <script src="/js/layout.js"></script>
 <script>
-  RakshaLayout.init('contacts', 'Guardians & SOS History');
+  RakshaLayout.init('contacts', 'Contacts');
 
   if (!RakshaAPI.isLoggedIn()) {
     document.getElementById('authGate').classList.remove('hidden');
@@ -228,7 +224,7 @@
         isPrimary: document.getElementById('cPrimary').checked
       });
       e.target.reset();
-      RakshaAPI.toast('Guardian contact saved to database!', 'success');
+      RakshaAPI.toast('Contact saved.', 'success');
       loadContacts();
     } catch (err) { RakshaAPI.toast(err.message, 'error'); }
   });

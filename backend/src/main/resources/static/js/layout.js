@@ -1,4 +1,4 @@
-/* Raksha v2 — Shared App Shell (Sidebar, Mobile Nav, Topbar) */
+// shared sidebar, topbar, and mobile nav
 window.RakshaLayout = (function () {
   const ICONS = {
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
@@ -24,20 +24,20 @@ window.RakshaLayout = (function () {
           <div class="brand-mark">${ICONS.shield}</div>
           <div>
             <div class="brand-title">RAKSHA</div>
-            <div class="brand-sub">Safety Command</div>
+            <div class="brand-sub">Safety App</div>
           </div>
         </a>
         <div class="nav-group">
-          <div class="nav-section-label">Protection</div>
-          <a href="/index.html" class="nav-item ${pageKey === 'hub' ? 'active' : ''}">${ICONS.home} Safety Hub</a>
-          <a href="/map.html" class="nav-item ${pageKey === 'map' ? 'active' : ''}">${ICONS.map} Live Safety Map</a>
-          <a href="/safewalk.html" class="nav-item ${pageKey === 'safewalk' ? 'active' : ''}">${ICONS.clock} Safe Walk Timer</a>
-          <div class="nav-section-label">Contacts & Data</div>
-          <a href="/contacts.html" class="nav-item ${pageKey === 'contacts' ? 'active' : ''}">${ICONS.users} Guardians & History</a>
-          <a href="/directory.html" class="nav-item ${pageKey === 'directory' ? 'active' : ''}">${ICONS.phone} Directory & Helplines</a>
+          <div class="nav-section-label">Safety</div>
+          <a href="/index.html" class="nav-item ${pageKey === 'hub' ? 'active' : ''}">${ICONS.home} Home</a>
+          <a href="/map.html" class="nav-item ${pageKey === 'map' ? 'active' : ''}">${ICONS.map} Safety Map</a>
+          <a href="/safewalk.html" class="nav-item ${pageKey === 'safewalk' ? 'active' : ''}">${ICONS.clock} Safe Walk</a>
+          <div class="nav-section-label">People & Help</div>
+          <a href="/contacts.html" class="nav-item ${pageKey === 'contacts' ? 'active' : ''}">${ICONS.users} Contacts & History</a>
+          <a href="/directory.html" class="nav-item ${pageKey === 'directory' ? 'active' : ''}">${ICONS.phone} Helplines</a>
           <div class="nav-section-label">Account</div>
-          <a href="/profile.html" class="nav-item ${pageKey === 'profile' ? 'active' : ''}">${ICONS.user} Medical Profile</a>
-          ${isAdmin ? `<a href="/admin.html" class="nav-item ${pageKey === 'admin' ? 'active' : ''}">${ICONS.chart} Admin Analytics <span class="badge badge-red" style="margin-left:auto;font-size:0.6rem">ADM</span></a>` : ''}
+          <a href="/profile.html" class="nav-item ${pageKey === 'profile' ? 'active' : ''}">${ICONS.user} Profile</a>
+          ${isAdmin ? `<a href="/admin.html" class="nav-item ${pageKey === 'admin' ? 'active' : ''}">${ICONS.chart} Admin <span class="badge badge-red" style="margin-left:auto;font-size:0.6rem">ADM</span></a>` : ''}
         </div>
         <div class="sidebar-footer">
           ${user ? `
@@ -45,7 +45,7 @@ window.RakshaLayout = (function () {
               <div class="avatar ${isAdmin ? 'admin' : ''}">${RakshaAPI.escapeHtml(user.avatarInitials || 'RK')}</div>
               <div class="user-mini-meta">
                 <div class="user-mini-name">${RakshaAPI.escapeHtml(user.fullName)}</div>
-                <div class="user-mini-role">${RakshaAPI.escapeHtml(user.city || 'India')} · ${user.role}</div>
+                <div class="user-mini-role">${RakshaAPI.escapeHtml(user.city || 'India')}</div>
               </div>
               <button class="btn btn-ghost btn-sm" id="btnLogout" title="Sign Out" style="padding:6px">${ICONS.logout}</button>
             </div>
@@ -53,7 +53,7 @@ window.RakshaLayout = (function () {
             <a href="/login.html" class="btn btn-primary btn-block">Sign In / Sign Up</a>
           `}
           <div class="made-by">
-            Made with <span class="heart" aria-hidden="true">♥</span> by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>
+            Made by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>
           </div>
         </div>
       `;
@@ -64,7 +64,7 @@ window.RakshaLayout = (function () {
       const f = document.createElement('footer');
       f.id = 'rakshaCreditFooter';
       f.className = 'made-by made-by-footer';
-      f.innerHTML = 'Made with <span class="heart" aria-hidden="true">♥</span> by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a> · Raksha Safety Platform';
+      f.innerHTML = 'Made by <a href="https://github.com/Annugill001" target="_blank" rel="noopener">Annu Gill</a>';
       pageMain.appendChild(f);
     }
 
@@ -76,10 +76,9 @@ window.RakshaLayout = (function () {
           <h1>${RakshaAPI.escapeHtml(pageTitle)}</h1>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-ghost btn-sm hide-mobile" id="btnInstallApp" title="Install Raksha as an App">
-            ⬇ Install App
+          <button class="btn btn-ghost btn-sm hide-mobile" id="btnInstallApp" title="Install Raksha">
+            Install App
           </button>
-          <span class="badge badge-green hide-mobile" id="dbStatusBadge">● DB Online</span>
           <button class="btn btn-ghost btn-sm" data-siren-btn onclick="RakshaTools.toggleSiren()">
             ${ICONS.siren} <span class="siren-label">Siren</span>
           </button>
@@ -87,7 +86,7 @@ window.RakshaLayout = (function () {
             ${ICONS.phone} Fake Call
           </button>
           ${user ? `
-            <a href="/profile.html" class="btn btn-ghost btn-sm" title="Medical Profile">${RakshaAPI.escapeHtml(user.bloodGroup || 'ID')}</a>
+            <a href="/profile.html" class="btn btn-ghost btn-sm" title="Profile">${RakshaAPI.escapeHtml(user.bloodGroup || 'ID')}</a>
             <button type="button" class="btn btn-ghost btn-sm" id="btnLogoutTop" title="Sign Out" aria-label="Sign Out" style="padding:6px 8px;color:var(--crimson)">${ICONS.logout}</button>
           ` : `<a href="/login.html" class="btn btn-primary btn-sm">Login</a>`}
         </div>
@@ -97,10 +96,10 @@ window.RakshaLayout = (function () {
     const mobileEl = document.getElementById('appMobileNav');
     if (mobileEl) {
       mobileEl.innerHTML = `
-        <a href="/index.html" class="${pageKey === 'hub' ? 'active' : ''}">${ICONS.home}<span>Hub</span></a>
+        <a href="/index.html" class="${pageKey === 'hub' ? 'active' : ''}">${ICONS.home}<span>Home</span></a>
         <a href="/map.html" class="${pageKey === 'map' ? 'active' : ''}">${ICONS.map}<span>Map</span></a>
         <a href="/safewalk.html" class="${pageKey === 'safewalk' ? 'active' : ''}">${ICONS.clock}<span>Walk</span></a>
-        <a href="/contacts.html" class="${pageKey === 'contacts' ? 'active' : ''}">${ICONS.users}<span>Vault</span></a>
+        <a href="/contacts.html" class="${pageKey === 'contacts' ? 'active' : ''}">${ICONS.users}<span>Contacts</span></a>
         <a href="/directory.html" class="${pageKey === 'directory' ? 'active' : ''}">${ICONS.phone}<span>Help</span></a>
       `;
     }
@@ -114,12 +113,10 @@ window.RakshaLayout = (function () {
     const logoutTopBtn = document.getElementById('btnLogoutTop');
     if (logoutTopBtn) logoutTopBtn.addEventListener('click', handleLogout);
 
-    // Register Service Worker for installable PWA (Android, iOS, Mac, Windows)
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    // Hide Install button if already running as installed standalone app
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const installBtn = document.getElementById('btnInstallApp');
     if (installBtn && isStandalone) {
@@ -142,7 +139,7 @@ window.RakshaLayout = (function () {
           deferredPrompt.prompt();
           const { outcome } = await deferredPrompt.userChoice;
           if (outcome === 'accepted') {
-            RakshaAPI.toast('Raksha installed as an app!', 'success');
+            RakshaAPI.toast('Raksha installed.', 'success');
             installBtn.classList.add('hidden');
           }
           deferredPrompt = null;
@@ -151,23 +148,14 @@ window.RakshaLayout = (function () {
           const isIos = /iPhone|iPad|iPod/i.test(ua);
           const isMac = /Macintosh/i.test(ua);
           const tip = isIos
-            ? 'On iPhone/iPad: tap Share (↑) → Add to Home Screen.'
+            ? 'On iPhone/iPad: tap Share, then Add to Home Screen.'
             : (isMac
-              ? 'On Mac: Safari → File → Add to Dock, or Chrome → Install icon in address bar.'
-              : 'On Android/Desktop: open browser menu (⋮) → Install App / Add to Home Screen.');
+              ? 'On Mac: Safari -> File -> Add to Dock, or Chrome install icon.'
+              : 'Open browser menu and tap Install App / Add to Home Screen.');
           RakshaAPI.toast(tip, 'info', 6000);
         }
       });
     }
-
-    // Ping DB health silently to show live record count tooltip
-    RakshaAPI.get('/api/health').then(h => {
-      const b = document.getElementById('dbStatusBadge');
-      if (b && h) {
-        b.textContent = `● ${h.totalRecords} DB Records`;
-        b.title = h.database;
-      }
-    }).catch(() => {});
   }
 
   return { init, ICONS };

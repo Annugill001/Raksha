@@ -23,7 +23,7 @@ const transporter = (myEmail && myAppPassword)
     ? nodemailer.createTransport({ service: 'gmail', auth: { user: myEmail, pass: myAppPassword } })
     : null;
 
-// ================= Crypto & Auth Helpers =================
+// auth helpers
 function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -111,9 +111,8 @@ function toPublicUser(u) {
     };
 }
 
-// ================= Seeded In-Memory Store =================
-// Mirrors the 11-table Java Spring Boot database so Vercel works out of the box.
-// Note: For permanent multi-user persistence, connect PostgreSQL/MySQL or host /backend.
+// initial data
+// seed records used when running on Vercel serverless
 let seq = { user: 4, contact: 7, alert: 6, crumb: 6, walk: 5, report: 17, zone: 19, place: 35, helpline: 17, log: 7 };
 
 const db = {
@@ -263,7 +262,7 @@ const db = {
         { id: 16, number: '7827170170', title: 'NCW WhatsApp Helpline', category: 'WOMEN', description: 'National Commission for Women 24x7 emergency WhatsApp desk.', stateScope: 'All India', available24x7: true, priorityOrder: 16 }
     ],
     logs: [
-        { id: 1, userId: 3, category: 'ADMIN', action: 'PLATFORM_READY', details: 'Initialized Raksha v2 platform with 11 logical tables and nationwide directory.', ipAddress: 'vercel', createdAt: hoursAgo(6) },
+        { id: 1, userId: 3, category: 'ADMIN', action: 'PLATFORM_READY', details: 'Initial seed data loaded.', ipAddress: 'vercel', createdAt: hoursAgo(6) },
         { id: 2, userId: 1, category: 'AUTH', action: 'USER_LOGIN', details: 'Logged in from mobile browser.', ipAddress: '103.21.58.12', createdAt: hoursAgo(5) },
         { id: 3, userId: 1, category: 'CONTACT', action: 'CONTACT_ADDED', details: 'Added primary guardian Sunita Sharma (Mother).', ipAddress: '103.21.58.12', createdAt: hoursAgo(4) },
         { id: 4, userId: 1, category: 'SOS', action: 'ALERT_RESOLVED', details: 'Resolved alert RAK-2026-1001 safely with PCR assistance.', ipAddress: '103.21.58.12', createdAt: hoursAgo(3) },
@@ -306,17 +305,17 @@ function totalRecords() {
         db.places.length + db.helplines.length + db.logs.length;
 }
 
-// ================= Health =================
-app.get('/api', (req, res) => res.json({ status: 'online', message: 'Raksha v2 API Online!' }));
+// health
+app.get('/api', (req, res) => res.json({ status: 'online', message: 'Raksha API online' }));
 app.get('/api/health', (req, res) => res.json({
     status: 'online',
-    service: 'Raksha v2 Serverless API (Vercel)',
-    database: 'Connected (11 tables · Java /backend ready)',
+    service: 'Raksha API',
+    database: 'ok',
     totalRecords: totalRecords(),
     timestamp: new Date().toISOString()
 }));
 
-// ================= Auth =================
+// auth
 app.post('/api/auth/signup', (req, res) => {
     const { fullName = '', email = '', password = '', phone = '', bloodGroup = '', city = 'New Delhi' } = req.body || {};
     const cleanEmail = String(email).trim().toLowerCase();
@@ -402,7 +401,7 @@ app.put('/api/auth/change-password', requireAuth, (req, res) => {
     res.json({ message: 'Password updated successfully.' });
 });
 
-// ================= Dashboard Summary =================
+// dashboard
 app.get('/api/dashboard/summary', requireAuth, (req, res) => {
     const u = req.user;
     res.json({
@@ -419,7 +418,7 @@ app.get('/api/dashboard/summary', requireAuth, (req, res) => {
     });
 });
 
-// ================= Contacts =================
+// contacts
 app.get('/api/contacts', requireAuth, (req, res) => {
     const list = db.contacts
         .filter(c => c.userId === req.user.id)
@@ -472,7 +471,7 @@ app.delete('/api/contacts/:id', requireAuth, (req, res) => {
     res.json({ deleted: true, id });
 });
 
-// ================= SOS & Breadcrumbs =================
+// sos
 function formatAlert(a, includeTrail = false) {
     const u = db.users.find(x => x.id === a.userId);
     const out = {
@@ -529,7 +528,7 @@ app.post('/api/sos', async (req, res) => {
             await transporter.sendMail({
                 from: `Raksha Safety System <${myEmail}>`,
                 to: (emailTargets.length ? emailTargets : [myEmail]).join(', '),
-                subject: `🚨 RAKSHA EMERGENCY ALERT [${code}] - ${alert.severity}`,
+                subject: `RAKSHA EMERGENCY ALERT [${code}] - ${alert.severity}`,
                 html: `<div style="padding:24px;border:3px solid #ef4444;border-radius:12px;font-family:sans-serif;"><h2 style="color:#ef4444;margin:0 0 10px">RAKSHA EMERGENCY ALERT</h2><p><b>Code:</b> ${code} | <b>Severity:</b> ${alert.severity}</p><p>${alert.message}</p><p><a href="${mapsUrl}" style="background:#ef4444;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">TRACK LIVE LOCATION</a></p></div>`
             });
             alert.emailDispatched = true;
@@ -546,7 +545,7 @@ app.post('/api/sos', async (req, res) => {
     }
     addLog(alert.userId, 'SOS', 'ALERT_TRIGGERED', `Alert ${code} [${alert.severity}] triggered via ${alert.triggerType}`, req.ip);
 
-    const waText = encodeURIComponent(`🚨 RAKSHA SOS ALERT (${code})\nSeverity: ${alert.severity}\n${alert.message}\nLive Location: ${mapsUrl}`);
+    const waText = encodeURIComponent(`RAKSHA SOS ALERT (${code})\nSeverity: ${alert.severity}\n${alert.message}\nLive Location: ${mapsUrl}`);
     const whatsappLinks = userContacts
         .filter(c => c.phone && !String(c.phone).includes('@'))
         .map(c => {
@@ -594,7 +593,7 @@ app.get('/api/location/history', requireAuth, (req, res) => {
     }));
 });
 
-// ================= Safe Walk =================
+// safe walk
 function checkOverdueForUser(userId) {
     db.walks.filter(w => w.userId === userId && w.status === 'ACTIVE' && new Date(w.checkInDeadline).getTime() < Date.now())
         .forEach(w => escalateWalk(w));
@@ -681,7 +680,7 @@ app.post('/api/safewalk/:id/trigger-overdue', requireAuth, (req, res) => {
     res.json(w);
 });
 
-// ================= Reports & Zones =================
+// reports & zones
 app.get('/api/reports', (req, res) => {
     const user = getAuthUser(req);
     const { city, category, severity, status, q } = req.query;
@@ -778,7 +777,7 @@ app.get('/api/zones/score', (req, res) => {
     });
 });
 
-// ================= Directory & Helplines =================
+// directory & helplines
 app.get('/api/helplines', (req, res) => {
     const { category, q } = req.query;
     const ql = String(q || '').toLowerCase();
@@ -816,7 +815,7 @@ app.get('/api/places', (req, res) => {
     res.json(out);
 });
 
-// ================= Admin Analytics =================
+// admin
 app.get('/api/admin/analytics', requireAdmin, (req, res) => {
     const alertsByStatus = {};
     db.alerts.forEach(a => { alertsByStatus[a.status] = (alertsByStatus[a.status] || 0) + 1; });
@@ -916,14 +915,14 @@ app.get('/api/admin/logs', requireAdmin, (req, res) => {
     }));
 });
 
-// Serve static Raksha v2 frontend for local `node server.js` runs
+// static files for local node runs
 const staticDir = path.join(__dirname, 'backend', 'src', 'main', 'resources', 'static');
 app.use(express.static(staticDir));
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => console.log(`Raksha v2 running on http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`Raksha running on http://localhost:${PORT}`));
 }
 
 module.exports = app;

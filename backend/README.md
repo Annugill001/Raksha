@@ -1,26 +1,26 @@
-# Raksha v2 Backend (Java 21 + Spring Boot 3)
+# Raksha Backend (Spring Boot)
 
-## Quick Start
+Java 21 + Spring Boot 3 backend with JPA/Hibernate, JWT auth, and H2 (file-based) by default.
+
+## Run
 ```bash
-cd backend
 mvn spring-boot:run
 ```
-Then open:
-- **Safety Hub:** `http://localhost:8080/`
-- **Login / Signup:** `http://localhost:8080/login.html`
-- **Live Safety Map:** `http://localhost:8080/map.html`
-- **Safe Walk Timer:** `http://localhost:8080/safewalk.html`
-- **Admin Analytics:** `http://localhost:8080/admin.html`
-- **H2 Database Console:** `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:file:./data/raksha_db`, user: `sa`, password: empty)
 
-## Demo Accounts
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Standard User | `ananya@raksha.app` | `Raksha@123` |
-| Standard User | `priya@raksha.app` | `Raksha@123` |
-| Administrator | `admin@raksha.app` | `Admin@123` |
+- App: `http://localhost:8080`
+- Login: `http://localhost:8080/login.html`
+- H2 Console: `http://localhost:8080/h2-console`
+  - JDBC URL: `jdbc:h2:file:./data/raksha_db`
+  - User: `sa`
+  - Password: *(empty)*
 
-## Switching to PostgreSQL or MySQL
-- **PostgreSQL:** `mvn spring-boot:run -Dspring-boot.run.profiles=postgres` (set `DB_URL`, `DB_USER`, `DB_PASS`)
-- **MySQL:** `mvn spring-boot:run -Dspring-boot.run.profiles=mysql` (set `DB_URL`, `DB_USER`, `DB_PASS`)
-- Standalone DDL scripts are located in `src/main/resources/db/schema-postgres.sql` and `schema-mysql.sql`.
+## Switch Database
+
+- **PostgreSQL:** `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`
+- **MySQL:** `mvn spring-boot:run -Dspring-boot.run.profiles=mysql`
+
+Set `DB_URL`, `DB_USER`, and `DB_PASS` as environment variables. Schema scripts are in `src/main/resources/db/`.
+
+## Admin Account
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your environment before the first run to override the default admin account.

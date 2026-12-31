@@ -1,4 +1,4 @@
-/* Raksha v2 — API Client, Auth Helper, Geo Presets, Toast Notifications */
+// api client, auth session, location and formatting helpers
 window.RakshaAPI = (function () {
   const TOKEN_KEY = 'raksha_jwt';
   const USER_KEY = 'raksha_user';

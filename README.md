@@ -1,84 +1,52 @@
-<div align="center">
+# Raksha
 
-  <h1>⚡ RAKSHA – Live Security & Emergency SOS Tracker</h1>
-  <h3>Real-Time Location Tracking, Dynamic Police Station Radar & Instant Emergency SOS</h3>
+Personal safety web app and Android APK built for quick emergency help, live location sharing, and finding nearby police stations and hospitals.
 
-  <p>
-    An enterprise-grade, lightweight personal safety web application engineered for high-speed emergency response, live precision location mapping, and zero-latency speed dialing.
-  </p>
+Live site: https://raksha-d7tc.vercel.app
+Android APK: https://raksha-d7tc.vercel.app/downloads/Raksha.apk
 
-<!-- Live Deployment & Repository Badges -->
-<p align="center">
-  <a href="https://raksha-d7tc.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-raksha--d7tc.vercel.app-10b981?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/Annugill001/Raksha/stargazers"><img src="https://img.shields.io/github/stars/Annugill001/Raksha?style=for-the-badge&color=7c3aed" alt="Stars"></a>
-  <a href="https://github.com/Annugill001/Raksha/issues"><img src="https://img.shields.io/github/issues/Annugill001/Raksha?style=for-the-badge&color=10b981" alt="Issues"></a>
-  <a href="https://github.com/Annugill001/Raksha/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Annugill001/Raksha?style=for-the-badge&color=f59e0b" alt="License"></a>
-</p>
+## Features
 
-  <br />
-</div>
+- One-tap SOS button with WhatsApp location sharing and optional email alerts
+- Live GPS lookup using OpenStreetMap (Nominatim & Overpass) for nearest police stations, hospitals, and locality name
+- Safety map with area risk markers and community hazard reports
+- Safe Walk check-in timer that raises a missed check-in alert if the timer expires
+- Emergency contacts list, past SOS history, and saved location pings
+- Quick tools: siren alarm and fake incoming call screen
+- Searchable Indian helplines (`112`, `1091`, `181`, `100`, `108`, `1930`, and more)
+- Printable emergency medical ID card on the profile page
+- Login / Signup accounts, plus an admin analytics view
+- Installable as a PWA on Android, iPhone, Mac, and desktop, or via the Android APK
 
----
+## Tech Stack
 
-## 🌐 Live Application
-The production app is live and fully accessible at:  
-👉 **[https://raksha-d7tc.vercel.app](https://raksha-d7tc.vercel.app)**
+- **Frontend:** HTML, CSS, JavaScript, Leaflet.js, Chart.js
+- **Vercel Deployment:** Node.js + Express (`server.js`)
+- **Java Backend:** Java 21, Spring Boot 3, Spring Security (JWT + BCrypt), JPA / Hibernate (`backend/`)
+- **Database:** H2 file database by default, with PostgreSQL and MySQL configs and SQL schemas in `backend/src/main/resources/db/`
+- **Android App:** Lightweight native WebView wrapper in `android-app/`
 
----
+## Running Locally
 
-## 📌 About The Project
+### With Node.js
+```bash
+npm install
+node server.js
+```
+Open `http://localhost:3000`.
 
-**Raksha** is a lightweight, responsive web application engineered for real-time personal safety and emergency response. Built with privacy, client-side encryption, and operational speed in mind, Raksha automatically tracks live GPS coordinates, analyzes local safety metrics, fetches the closest police stations or local chowks with direct dialing capabilities, and triggers instant SOS alerts directly to trusted guardians and national emergency desks.
+### With Java (Spring Boot + H2 DB)
+```bash
+./start-java.sh
+```
+Open `http://localhost:8080`.
+H2 console is available at `http://localhost:8080/h2-console` (`jdbc:h2:file:./data/raksha_db`, user `sa`, blank password).
 
----
+### Environment Variables
+- `MY_EMAIL`, `MY_APP_PASSWORD` - optional Gmail SMTP credentials for SOS emails
+- `JWT_SECRET` - secret key for signing tokens
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` - custom admin login credentials
 
-## ✨ Key Features
+## Author
 
-- **🔴 One-Tap Emergency Speed Dial:** Hardware-level direct call routing using native `tel:` protocols to national emergency lines (`112`, `1091`, `100`) and saved guardian contacts.
-- **📍 Dynamic Area & Chowk Radar:** Real-time spatial scanning via OpenStreetMap & Overpass API to pinpoint nearest Police Stations, Chowks, and local emergency helplines.
-- **🛰️ Live Precision GPS Tracking:** Continuous browser-level GPS tracking utilizing HTML5 Geolocation API with accuracy indicators.
-- **💬 Direct WhatsApp SOS Dispatch:** Generates instant `wa.me` spatial links pre-filled with live Google Maps coordinates for direct emergency contact messaging without third-party API dependencies.
-- **🚨 National Helpline Quick-Access:** Dedicated speed-dial shortcuts for Emergency (`112`), Women Helpline (`1091`), Police Desk (`100`), and Child/Abuse Help (`181`).
-- **👥 Encrypted Local Vault:** Client-isolated, zero-server storage using `localStorage` to manage trusted guardian numbers securely.
-
----
-
-## 🛠️ Tech Stack & Tools
-
-| Layer | Technology / API | Purpose |
-| :--- | :--- | :--- |
-| **Frontend Framework** | HTML5, Modern CSS3 | Responsive Flexbox/Grid UI layout |
-| **Client Scripting** | Vanilla JavaScript (ES6+, Async/Await) | Zero-framework runtime execution |
-| **Location Data** | HTML5 Geolocation API | Precise GPS coordinate acquisition |
-| **Maps & Spatial Data** | Overpass API & Nominatim Engine | OpenStreetMap reverse geocoding & spatial lookup |
-| **Dispatch Protocol** | URI Protocols (`tel:`, `wa.me`) | Hardware dialer & WhatsApp messaging integration |
-| **Hosting & Deployment** | Vercel Edge Platform | Global SSL-secured HTTPS web hosting |
-| **Data Storage** | Native `localStorage` | Persistent client-side guardian contact vault |
-
----
-
-## 🏗️ Architecture & Data Flow
-
-```text
-+-----------------------------------------------------------------------+
-|                            Client (Browser)                           |
-|                                                                       |
-|  +--------------------+   HTML5 GPS   +----------------------------+  |
-|  | User Interface     | ------------> | Geolocation API            |  |
-|  | (Emergency UI/Map) | <------------ | (Lat / Lon Coordinates)    |  |
-|  +--------------------+               +----------------------------+  |
-|            |                                        |                 |
-|            | Direct Dial / WhatsApp Intent          | Overpass Query  |
-|            v                                        v                 |
-|  +--------------------+               +----------------------------+  |
-|  | Hardware Dialer /  |               | Nominatim / Overpass API   |  |
-|  | Native WhatsApp    |               | (Nearest Police / Chowk)   |  |
-|  +--------------------+               +----------------------------+  |
-|            |                                                          |
-+------------|----------------------------------------------------------+
-             |
-             v
-   +--------------------+
-   | Direct Call / SOS  |
-   | (112 / 1091 / 100) |
-   +--------------------+
+Made by [Annu Gill](https://github.com/Annugill001)

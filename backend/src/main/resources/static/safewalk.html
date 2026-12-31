@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Safe Walk Check-In Timer — Raksha</title>
+  <title>Raksha - Safe Walk</title>
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -26,17 +26,16 @@
     <header class="topbar" id="appTopbar"></header>
     <main class="page-content">
       <div id="authGate" class="banner banner-amber hidden">
-        <div><strong>Sign in required</strong> to run automated Safe Walk check-in timers backed by the Java scheduler.</div>
+        <div><strong>Sign in required</strong> to start a Safe Walk check-in timer.</div>
         <a href="/login.html?next=/safewalk.html" class="btn btn-warning btn-sm">Sign In</a>
       </div>
 
       <section class="grid-2">
-        <!-- Active Timer / Start Form -->
         <div class="card" id="activeCard">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Active Safe Walk Session</h2>
-              <p class="card-subtitle">Spring Scheduler auto-triggers SOS if check-in expires</p>
+              <h2 class="card-title">Safe Walk Timer</h2>
+              <p class="card-subtitle">Alerts your contacts if you miss your check-in.</p>
             </div>
             <span class="badge badge-slate" id="walkStatusBadge">Idle</span>
           </div>
@@ -45,22 +44,22 @@
             <form id="startWalkForm">
               <div class="form-group">
                 <label class="form-label">Trip Name</label>
-                <input class="input" id="swTitle" placeholder="e.g., Walk from Metro to Hostel" required>
+                <input class="input" id="swTitle" placeholder="e.g., Metro to Hostel" required>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">Starting Point</label>
+                  <label class="form-label">From</label>
                   <input class="input" id="swStart" placeholder="Current location">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Destination</label>
+                  <label class="form-label">To</label>
                   <input class="input" id="swDest" placeholder="Home / Office" required>
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label">Expected Check-In Duration (minutes)</label>
+                <label class="form-label">Duration (minutes)</label>
                 <div class="chip-row mb-3" id="durationChips">
-                  <button type="button" class="chip" data-min="1">1m (Demo)</button>
+                  <button type="button" class="chip" data-min="1">1m</button>
                   <button type="button" class="chip" data-min="5">5m</button>
                   <button type="button" class="chip active" data-min="15">15m</button>
                   <button type="button" class="chip" data-min="30">30m</button>
@@ -71,9 +70,9 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Notes (Optional)</label>
-                <input class="input" id="swNotes" placeholder="Cab plate number, route, etc.">
+                <input class="input" id="swNotes" placeholder="Cab number, route, etc.">
               </div>
-              <button type="submit" class="btn btn-success btn-block btn-lg">Start Safe Walk Timer</button>
+              <button type="submit" class="btn btn-success btn-block btn-lg">Start Timer</button>
             </form>
           </div>
 
@@ -84,31 +83,30 @@
             <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
             <div class="text-xs text-muted mb-4" id="deadlineText"></div>
             <div class="flex gap-2" style="flex-wrap:wrap">
-              <button class="btn btn-success btn-block btn-lg" id="btnCheckIn">I'm Safe — Check In</button>
-              <button class="btn btn-primary" id="btnExtend" style="flex:1">Extend +10m</button>
+              <button class="btn btn-success btn-block btn-lg" id="btnCheckIn">I'm Safe</button>
+              <button class="btn btn-primary" id="btnExtend" style="flex:1">+10 min</button>
               <button class="btn btn-ghost" id="btnCancelWalk" style="flex:1">Cancel</button>
             </div>
-            <button class="btn btn-danger btn-sm mt-3" id="btnSimulateOverdue">Test Auto-SOS Escalation Now</button>
+            <button class="btn btn-danger btn-sm mt-3" id="btnSimulateOverdue">Trigger Missed Alert</button>
           </div>
         </div>
 
-        <!-- How it works -->
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">How Automated Escalation Works</h2>
+            <h2 class="card-title">How It Works</h2>
           </div>
           <div class="flex-col gap-3 text-sm text-secondary">
             <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
-              <strong style="color:var(--text)">1. Persisted Check-In Deadline</strong>
-              <div class="mt-2">Your trip is stored in the <code class="mono">safe_walk_sessions</code> table with start coordinates, destination, and deadline timestamp.</div>
+              <strong style="color:var(--text)">1. Set your trip time</strong>
+              <div class="mt-2">Add where you're headed and how long it should take.</div>
             </div>
             <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
-              <strong style="color:var(--text)">2. Java Background Scanner</strong>
-              <div class="mt-2">Every 30 seconds, Spring Boot's <code class="mono">@Scheduled</code> job checks for active sessions whose deadline has passed.</div>
+              <strong style="color:var(--text)">2. Check in when you arrive</strong>
+              <div class="mt-2">Tap "I'm Safe" when you reach, or add +10 min if delayed.</div>
             </div>
             <div style="background:var(--surface-muted);padding:14px;border-radius:12px;border:1px solid var(--border)">
-              <strong style="color:var(--text)">3. Automatic SOS Creation</strong>
-              <div class="mt-2">If you miss check-in, the session becomes <span class="badge badge-red">OVERDUE_ALERTED</span> and a <code class="mono">MISSED_CHECKIN</code> SOS alert is automatically logged in <code class="mono">sos_alerts</code>.</div>
+              <strong style="color:var(--text)">3. Auto SOS if missed</strong>
+              <div class="mt-2">If the timer runs out without check-in, a missed check-in alert is created automatically.</div>
             </div>
           </div>
         </div>
@@ -144,7 +142,7 @@
 <script src="/js/tools.js"></script>
 <script src="/js/layout.js"></script>
 <script>
-  RakshaLayout.init('safewalk', 'Safe Walk Timer');
+  RakshaLayout.init('safewalk', 'Safe Walk');
 
   let activeSession = null;
   let tickTimer = null;
@@ -286,7 +284,7 @@
   document.getElementById('btnSimulateOverdue').addEventListener('click', async () => {
     if (!activeSession) return;
     await RakshaAPI.post(`/api/safewalk/${activeSession.id}/trigger-overdue`);
-    RakshaAPI.toast('Overdue auto-SOS alert triggered & saved in DB!', 'error', 5000);
+    RakshaAPI.toast('Missed check-in alert sent.', 'error', 5000);
     loadAll();
   });
 </script>

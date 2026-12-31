@@ -1,4 +1,4 @@
-/* Raksha v2 — Safety Tools: Web Audio Emergency Siren + Realistic Fake Call Simulator */
+// siren audio and fake incoming call screen
 window.RakshaTools = (function () {
   let audioCtx = null;
   let sirenOsc = null;

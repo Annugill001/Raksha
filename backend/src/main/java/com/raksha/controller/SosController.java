@@ -98,7 +98,7 @@ public class SosController {
                 ? "https://www.google.com/maps/search/?api=1&query=" + lat + "," + lng
                 : "https://www.google.com/maps";
         String waText = URLEncoder.encode(
-                "🚨 RAKSHA SOS ALERT (" + code + ")\nSeverity: " + severity + "\n" + message + "\nLive Location: " + mapsUrl,
+                "RAKSHA SOS ALERT (" + code + ")\nSeverity: " + severity + "\n" + message + "\nLive Location: " + mapsUrl,
                 StandardCharsets.UTF_8);
 
         List<Map<String, String>> whatsappLinks = contacts.stream()

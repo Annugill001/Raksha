@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Safety Hub — Raksha Live Emergency Platform</title>
-  <meta name="description" content="One-tap SOS trigger, real-time DB area safety scoring, nearest police station finder, siren alarm, fake call escape, and national emergency helplines.">
+  <title>Raksha - Safety Hub</title>
+  <meta name="description" content="Emergency SOS button, nearby police and hospital finder, siren alarm, fake call, and Indian helplines.">
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -23,59 +23,56 @@
     <main class="page-content">
       <div id="guestBanner" class="banner banner-amber hidden">
         <div>
-          <strong>Guest Mode Active</strong> — Instant SOS &amp; helplines work right now. Sign in to save guardians, track Safe Walks, and log SOS history.
+          <strong>Using as Guest.</strong> SOS and helplines work right now. Sign in to save contacts, run Safe Walks, and see past alerts.
         </div>
-        <a href="/login.html" class="btn btn-warning btn-sm">Sign In / Sign Up</a>
+        <a href="/login.html" class="btn btn-warning btn-sm">Sign In</a>
       </div>
 
       <div id="activeAlertBanner" class="banner banner-red hidden">
         <div>
-          <strong id="activeAlertTitle">Active SOS Alert</strong>
+          <strong id="activeAlertTitle">Active SOS</strong>
           <div class="text-xs text-secondary" id="activeAlertSub"></div>
         </div>
         <div class="flex gap-2">
-          <a id="activeAlertWa" href="#" target="_blank" class="btn btn-ghost btn-sm">WhatsApp Share</a>
-          <button id="btnResolveActive" class="btn btn-success btn-sm">I'm Safe · Resolve</button>
+          <a id="activeAlertWa" href="#" target="_blank" class="btn btn-ghost btn-sm">Share on WhatsApp</a>
+          <button id="btnResolveActive" class="btn btn-success btn-sm">I'm Safe</button>
         </div>
       </div>
 
-      <!-- KPI Strip -->
       <section class="stat-grid mb-4" id="kpiStrip">
         <div class="stat-card">
-          <span class="stat-label">Area Safety Score</span>
-          <span class="stat-value" id="kpiScore">—</span>
-          <span class="stat-meta" id="kpiScoreLabel">Calculating from DB...</span>
+          <span class="stat-label">Area Safety</span>
+          <span class="stat-value" id="kpiScore">-</span>
+          <span class="stat-meta" id="kpiScoreLabel">Checking...</span>
         </div>
         <div class="stat-card">
-          <span class="stat-label">Trusted Guardians</span>
-          <span class="stat-value" id="kpiContacts">—</span>
-          <span class="stat-meta"><a href="/contacts.html">Manage vault →</a></span>
+          <span class="stat-label">Contacts</span>
+          <span class="stat-value" id="kpiContacts">-</span>
+          <span class="stat-meta"><a href="/contacts.html">Manage →</a></span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Nearest Police</span>
-          <span class="stat-value" id="kpiPoliceDist">—</span>
+          <span class="stat-value" id="kpiPoliceDist">-</span>
           <span class="stat-meta" id="kpiPoliceName">Locating...</span>
         </div>
         <div class="stat-card">
-          <span class="stat-label">Safe Walk Timer</span>
+          <span class="stat-label">Safe Walk</span>
           <span class="stat-value" id="kpiSafeWalk">Idle</span>
-          <span class="stat-meta"><a href="/safewalk.html">Open check-in →</a></span>
+          <span class="stat-meta"><a href="/safewalk.html">Start timer →</a></span>
         </div>
       </section>
 
-      <!-- Hero Grid: SOS Orb + Radar/Tools -->
       <section class="grid-hero">
         <div class="card sos-stage">
-          <span class="badge badge-slate">Instant Emergency Dispatch</span>
           <div class="sos-orb-wrap">
             <div class="sos-ring"></div>
             <div class="sos-ring delay"></div>
             <button type="button" class="sos-btn" id="sosTriggerBtn">
               <span class="sos-word">SOS</span>
-              <span class="sos-sub">Tap to Alert</span>
+              <span class="sos-sub">Tap for help</span>
             </button>
           </div>
-          <div class="text-xs text-muted mb-3">Select Alert Severity</div>
+          <div class="text-xs text-muted mb-3">Alert type</div>
           <div class="chip-row" style="justify-content:center" id="severityChips">
             <button type="button" class="chip danger active" data-sev="CRITICAL">Critical</button>
             <button type="button" class="chip danger" data-sev="HIGH">Urgent</button>
@@ -83,7 +80,7 @@
             <button type="button" class="chip danger" data-sev="FOLLOWING">Following</button>
           </div>
           <div class="form-group mt-4" style="width:100%;text-align:left">
-            <input class="input" id="sosCustomMsg" placeholder="Optional note (e.g., cab number, landmark)">
+            <input class="input" id="sosCustomMsg" placeholder="Note (auto/cab number, landmark)">
           </div>
           <div class="flex gap-2" style="width:100%">
             <a href="tel:112" class="btn btn-ghost btn-block">Call 112</a>
@@ -92,40 +89,39 @@
         </div>
 
         <div class="flex-col gap-4">
-          <!-- Live Radar Card -->
           <div class="card">
             <div class="card-header">
               <div style="min-width:0;flex:1">
-                <h2 class="card-title">Live Radar &amp; Location <span class="badge badge-amber" id="locModeBadge" style="font-size:0.65rem">Detecting GPS...</span></h2>
-                <p class="card-subtitle">Live GPS + OpenStreetMap Overpass for real nearby police &amp; hospitals, plus community reports</p>
+                <h2 class="card-title">Nearby Safety &amp; Location <span class="badge badge-amber" id="locModeBadge" style="font-size:0.65rem">Locating...</span></h2>
+                <p class="card-subtitle">Finds nearby police stations and hospitals from your live GPS.</p>
               </div>
               <div class="radar-controls">
-                <select class="select" id="citySwitcher" title="Fallback city preset"></select>
+                <select class="select" id="citySwitcher" title="Pick a city"></select>
                 <button type="button" class="btn btn-primary btn-sm" id="btnRefreshGps">Use Live GPS</button>
               </div>
             </div>
             <div class="grid-3">
               <div style="background:var(--surface-muted);padding:12px;border-radius:10px;border:1px solid var(--border);min-width:0">
                 <div class="text-xs text-muted">Coordinates</div>
-                <div class="mono text-sm mt-2" id="radarCoords">—</div>
+                <div class="mono text-sm mt-2" id="radarCoords">-</div>
                 <div class="text-xs text-secondary mt-2" id="radarSource">Requesting GPS...</div>
               </div>
               <div style="background:var(--surface-muted);padding:12px;border-radius:10px;border:1px solid var(--border);min-width:0">
-                <div class="text-xs text-muted">Current Area / Locality</div>
-                <div class="text-sm mt-2" style="font-weight:700" id="radarZone">—</div>
-                <div class="text-xs text-secondary mt-2" id="radarLighting">—</div>
+                <div class="text-xs text-muted">Area</div>
+                <div class="text-sm mt-2" style="font-weight:700" id="radarZone">-</div>
+                <div class="text-xs text-secondary mt-2" id="radarLighting">-</div>
               </div>
               <div style="background:var(--surface-muted);padding:12px;border-radius:10px;border:1px solid var(--border);min-width:0">
-                <div class="text-xs text-muted">Nearby Help &amp; Reports (3 km)</div>
-                <div class="text-sm mt-2" style="font-weight:700" id="radarReports">—</div>
-                <div class="text-xs text-secondary mt-2"><a href="/map.html">Inspect on map →</a></div>
+                <div class="text-xs text-muted">Within 3 km</div>
+                <div class="text-sm mt-2" style="font-weight:700" id="radarReports">-</div>
+                <div class="text-xs text-secondary mt-2"><a href="/map.html">View map →</a></div>
               </div>
             </div>
 
             <div class="facility-row mt-4">
               <div style="min-width:0;flex:1">
                 <div class="text-xs text-muted" id="nearestStationMeta">Nearest Police Station</div>
-                <div style="font-weight:700;font-size:0.95rem" id="nearestStationName">Scanning nearby...</div>
+                <div style="font-weight:700;font-size:0.95rem" id="nearestStationName">Searching...</div>
                 <div class="text-xs text-secondary" id="nearestStationAddr"></div>
               </div>
               <div class="facility-actions">
@@ -136,8 +132,8 @@
 
             <div class="facility-row mt-3">
               <div style="min-width:0;flex:1">
-                <div class="text-xs text-muted" id="nearestHospitalMeta">Nearest Hospital / Emergency</div>
-                <div style="font-weight:700;font-size:0.95rem" id="nearestHospitalName">Scanning nearby...</div>
+                <div class="text-xs text-muted" id="nearestHospitalMeta">Nearest Hospital</div>
+                <div style="font-weight:700;font-size:0.95rem" id="nearestHospitalName">Searching...</div>
                 <div class="text-xs text-secondary" id="nearestHospitalAddr"></div>
               </div>
               <div class="facility-actions">
@@ -147,12 +143,11 @@
             </div>
           </div>
 
-          <!-- Quick Tools -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Rapid Escape &amp; Deterrent Tools</h2>
-                <p class="card-subtitle">Client-side tools that work instantly even offline</p>
+                <h2 class="card-title">Quick Tools</h2>
+                <p class="card-subtitle">Works offline too</p>
               </div>
             </div>
             <div class="grid-3 compact-3-mobile">
@@ -162,16 +157,15 @@
               </button>
               <button type="button" class="btn btn-ghost" onclick="RakshaTools.triggerFakeCall('Mom', '+91 98110 44001', 5)" style="padding:12px 8px;flex-direction:column;height:auto;white-space:normal;text-align:center">
                 <strong>Fake Call</strong>
-                <span class="text-xs text-muted">5s escape ring</span>
+                <span class="text-xs text-muted">Rings in 5s</span>
               </button>
               <button type="button" class="btn btn-ghost" id="btnLogBreadcrumb" style="padding:12px 8px;flex-direction:column;height:auto;white-space:normal;text-align:center">
-                <strong>Pin GPS</strong>
-                <span class="text-xs text-muted">Save location</span>
+                <strong>Pin Location</strong>
+                <span class="text-xs text-muted">Save point</span>
               </button>
             </div>
           </div>
 
-          <!-- Speed Dial Helplines -->
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">Emergency Speed-Dial</h2>
@@ -295,18 +289,18 @@
       ? (currentLoc.accuracy ? `GPS lock (±${Math.round(currentLoc.accuracy)} m)` : 'Live GPS lock')
       : `Fallback: ${currentLoc.city || 'India'} (tap Use Live GPS)`);
 
-    // 1. Reverse-geocode real locality name via OpenStreetMap Nominatim
+    // reverse geocode locality name
     const geoPromise = RakshaAPI.reverseGeocode(currentLoc.lat, currentLoc.lng).then(geo => {
       currentLoc.label = geo.label;
       if (isGps && geo.city) currentLoc.city = geo.city;
       document.getElementById('radarZone').textContent = geo.label || currentLoc.city || 'Current Area';
-      document.getElementById('radarLighting').textContent = geo.state ? `${geo.state}` : (isGps ? 'Live OSM address' : 'Preset city center');
+      document.getElementById('radarLighting').textContent = geo.state ? `${geo.state}` : (isGps ? 'Live address' : 'Selected city');
       return geo;
     });
 
-    // 2. Fetch real nearby police stations & hospitals from OpenStreetMap Overpass API
-    document.getElementById('nearestStationName').textContent = 'Scanning real nearby stations...';
-    document.getElementById('nearestHospitalName').textContent = 'Scanning real nearby hospitals...';
+    // nearby police and hospitals
+    document.getElementById('nearestStationName').textContent = 'Searching nearby...';
+    document.getElementById('nearestHospitalName').textContent = 'Searching nearby...';
 
     const osmPromise = RakshaAPI.fetchLiveNearbyEmergency(currentLoc.lat, currentLoc.lng, 5000);
     const dbScorePromise = RakshaAPI.get(`/api/zones/score?lat=${currentLoc.lat}&lng=${currentLoc.lng}`).catch(() => null);
@@ -318,10 +312,10 @@
     ]);
 
     const nearestPolice = (osm.police && osm.police.length) ? osm.police[0] : (dbPolice && dbPolice[0] ? dbPolice[0] : null);
-    const policeSource = (osm.police && osm.police.length) ? 'Live OpenStreetMap' : 'Raksha DB fallback';
+    const policeSource = (osm.police && osm.police.length) ? 'Nearby' : 'Saved directory';
 
     const nearestHospital = (osm.hospitals && osm.hospitals.length) ? osm.hospitals[0] : (dbHospitals && dbHospitals[0] ? dbHospitals[0] : null);
-    const hospitalSource = (osm.hospitals && osm.hospitals.length) ? 'Live OpenStreetMap' : 'Raksha DB fallback';
+    const hospitalSource = (osm.hospitals && osm.hospitals.length) ? 'Nearby' : 'Saved directory';
 
     renderFacilityCard('nearestStation', nearestPolice, policeSource, '112');
     renderFacilityCard('nearestHospital', nearestHospital, hospitalSource, '108');
@@ -334,7 +328,6 @@
       document.getElementById('kpiPoliceName').textContent = 'No station within 5 km';
     }
 
-    // 3. Honest live safety estimate from real nearby OSM infrastructure + community reports + time of day
     const police3km = osm.police.filter(p => p.distanceKm <= 3).length;
     const hosp3km = osm.hospitals.filter(h => h.distanceKm <= 3).length;
     const openReports = dbScore ? (dbScore.nearbyOpenReports || 0) : 0;
@@ -355,13 +348,11 @@
     if (isLateNight) estScore -= 8;
     estScore = Math.max(25, Math.min(96, Math.round(estScore)));
 
-    const scoreLabel = estScore >= 80 ? 'Well-covered' : (estScore >= 65 ? 'Moderate coverage' : 'Stay alert');
+    const scoreLabel = estScore >= 80 ? 'Good coverage' : (estScore >= 65 ? 'Moderate coverage' : 'Stay alert');
     const scoreEl = document.getElementById('kpiScore');
     scoreEl.textContent = `${estScore}/100`;
     scoreEl.style.color = estScore >= 80 ? 'var(--emerald)' : (estScore >= 65 ? 'var(--blue)' : (estScore >= 50 ? 'var(--amber)' : 'var(--crimson)'));
-    const basis = osm.source === 'osm'
-      ? `${scoreLabel} · Live OSM estimate${isLateNight ? ' (night)' : ''}`
-      : `${scoreLabel} · DB estimate`;
+    const basis = isLateNight ? `${scoreLabel} (night)` : scoreLabel;
     document.getElementById('kpiScoreLabel').textContent = basis;
 
     document.getElementById('radarReports').textContent =
@@ -372,7 +363,7 @@
 
   async function loadUserSummary() {
     if (!RakshaAPI.isLoggedIn()) {
-      document.getElementById('kpiContacts').textContent = '—';
+      document.getElementById('kpiContacts').textContent = '-';
       return;
     }
     try {
@@ -391,7 +382,7 @@
         <a href="tel:${RakshaAPI.escapeHtml(h.number)}" class="card" style="padding:14px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:4px">
           <div class="flex justify-between items-center">
             <span class="mono" style="font-size:1.25rem;font-weight:800;color:var(--crimson)">${RakshaAPI.escapeHtml(h.number)}</span>
-            <span class="badge badge-slate" style="font-size:0.62rem">24×7</span>
+            <span class="badge badge-slate" style="font-size:0.62rem">24x7</span>
           </div>
           <div class="text-sm" style="font-weight:600">${RakshaAPI.escapeHtml(h.title)}</div>
         </a>
@@ -400,15 +391,15 @@
   }
 
   async function tryBrowserGps(silent = false) {
-    setLocBadge('searching', 'Requesting live GPS...');
+    setLocBadge('searching', 'Requesting GPS...');
     try {
       currentLoc = await RakshaAPI.detectLiveLocation();
       await refreshRadar();
-      if (!silent) RakshaAPI.toast(`Live GPS locked: ${currentLoc.label || 'Active'}`, 'success');
+      if (!silent) RakshaAPI.toast(`Location updated: ${currentLoc.label || 'Live'}`, 'success');
     } catch {
       setLocBadge(currentLoc.source === 'gps' ? 'gps' : 'preset',
-        `GPS blocked/off — showing ${currentLoc.city || 'preset'}`);
-      if (!silent) RakshaAPI.toast('Please allow location permission in your browser for live nearby stations.', 'warn', 4500);
+        `GPS off - showing ${currentLoc.city || 'preset'}`);
+      if (!silent) RakshaAPI.toast('Allow location permission to find nearby stations.', 'warn', 4500);
       await refreshRadar();
     }
   }
@@ -417,7 +408,7 @@
 
   document.getElementById('btnShareWa').addEventListener('click', () => {
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${currentLoc.lat},${currentLoc.lng}`;
-    const txt = encodeURIComponent(`RAKSHA Safety Check — My live location: ${mapsUrl}`);
+    const txt = encodeURIComponent(`Raksha Safety Check - My live location: ${mapsUrl}`);
     window.open(`https://wa.me/?text=${txt}`, '_blank');
   });
 
@@ -432,7 +423,7 @@
         longitude: currentLoc.lng,
         label: 'Safety Hub Check-in'
       });
-      RakshaAPI.toast('GPS location breadcrumb saved to database.', 'success');
+      RakshaAPI.toast('Location saved.', 'success');
     } catch (e) { RakshaAPI.toast(e.message, 'error'); }
   });
 
@@ -451,18 +442,18 @@
         severity: selectedSeverity,
         triggerType: 'MANUAL_SOS',
         addressSnapshot: currentLoc.city || '',
-        message: msg || 'Immediate assistance requested via Raksha Safety Hub.'
+        message: msg || 'Need help immediately. Please check my location.'
       });
 
       activeAlertId = res.id;
       document.getElementById('activeAlertTitle').textContent = `Active SOS · ${res.alertCode} (${res.severity})`;
-      document.getElementById('activeAlertSub').textContent = `Saved in DB · ${res.contactsNotified} guardian(s) queued · ${res.addressSnapshot}`;
+      document.getElementById('activeAlertSub').textContent = `${res.contactsNotified} contact(s) notified · ${res.addressSnapshot}`;
       document.getElementById('activeAlertWa').href = res.whatsappShareUrl;
       document.getElementById('activeAlertBanner').classList.remove('hidden');
 
       document.getElementById('modalAlertCode').textContent = `${res.alertCode} · ${res.severity}`;
       document.getElementById('modalAlertInfo').textContent =
-        `Alert recorded permanently in Raksha DB with GPS trail point (${currentLoc.lat.toFixed(4)}, ${currentLoc.lng.toFixed(4)}). ${res.contactsNotified} guardian contact(s) prepared for dispatch.`;
+        `Alert saved with your location (${currentLoc.lat.toFixed(4)}, ${currentLoc.lng.toFixed(4)}). ${res.contactsNotified} contact(s) ready to notify.`;
       document.getElementById('modalMapsLink').href = res.mapsUrl;
 
       const waContainer = document.getElementById('modalWaLinks');
@@ -471,11 +462,11 @@
           <a href="${w.url}" target="_blank" class="btn btn-success btn-sm btn-block">WhatsApp ${RakshaAPI.escapeHtml(w.name)} (${RakshaAPI.escapeHtml(w.phone)})</a>
         `).join('');
       } else {
-        waContainer.innerHTML = `<a href="${res.whatsappShareUrl}" target="_blank" class="btn btn-success btn-sm btn-block">Send SOS via WhatsApp</a>`;
+        waContainer.innerHTML = `<a href="${res.whatsappShareUrl}" target="_blank" class="btn btn-success btn-sm btn-block">Send SOS on WhatsApp</a>`;
       }
 
       document.getElementById('sosResultModal').classList.add('open');
-      RakshaAPI.toast(`SOS ${res.alertCode} dispatched & logged!`, 'error', 5000);
+      RakshaAPI.toast(`SOS ${res.alertCode} sent.`, 'error', 5000);
       loadUserSummary();
     } catch (e) {
       RakshaAPI.toast(e.message, 'error');

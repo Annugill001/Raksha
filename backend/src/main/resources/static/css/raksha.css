@@ -1,8 +1,4 @@
-/* =====================================================================
-   RAKSHA v2 — Personal Safety Platform Design System
-   Palette: Deep Obsidian Slate + Emergency Crimson + Trust Emerald
-   Typography: Plus Jakarta Sans + JetBrains Mono
-   ===================================================================== */
+/* Raksha styles */
 
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -62,7 +58,7 @@ a:hover { text-decoration: underline; }
 button, input, select, textarea { font-family: var(--font); color: var(--text); }
 .mono { font-family: var(--mono); }
 
-/* ================= Shell Layout ================= */
+/* layout */
 .app-shell {
   display: flex;
   min-height: 100vh;
@@ -190,14 +186,6 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
   color: var(--crimson);
   display: inline-block;
   font-size: 0.85em;
-  animation: softBeat 2.2s infinite ease-in-out;
-}
-@keyframes softBeat {
-  0%, 100% { transform: scale(1); }
-  14% { transform: scale(1.22); }
-  28% { transform: scale(1); }
-  42% { transform: scale(1.15); }
-  56% { transform: scale(1); }
 }
 .made-by-footer {
   text-align: center;
@@ -276,7 +264,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .mobile-nav a.active { color: var(--crimson); }
 .mobile-nav svg { width: 19px; height: 19px; }
 
-/* ================= Cards & Surfaces ================= */
+/* cards */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -338,7 +326,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .grid-hero { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
 
-/* ================= Buttons ================= */
+/* buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -385,7 +373,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .btn-lg { padding: 12px 22px; font-size: 0.95rem; }
 .btn-block { width: 100%; }
 
-/* ================= Forms ================= */
+/* forms */
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .form-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -408,7 +396,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .textarea { resize: vertical; min-height: 84px; }
 .select option { background: var(--card); color: var(--text); }
 
-/* ================= Badges & Chips ================= */
+/* badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -443,7 +431,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 .chip.danger.active { background: var(--crimson); border-color: var(--crimson); }
 
-/* ================= SOS Core Button ================= */
+/* sos button */
 .sos-stage {
   display: flex;
   flex-direction: column;
@@ -495,7 +483,7 @@ button, input, select, textarea { font-family: var(--font); color: var(--text); 
 .sos-btn .sos-word { font-size: 2.35rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1; }
 .sos-btn .sos-sub { font-size: 0.72rem; font-weight: 600; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.08em; }
 
-/* ================= Tables ================= */
+/* tables */
 .table-wrap { overflow-x: auto; }
 table.data-table {
   width: 100%;
@@ -521,7 +509,7 @@ table.data-table {
 .data-table tr:last-child td { border-bottom: none; }
 .data-table tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
 
-/* ================= Auth Page ================= */
+/* login / signup */
 .auth-body {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -629,7 +617,7 @@ table.data-table {
 }
 .strength-fill { height: 100%; width: 0%; transition: width 0.2s, background 0.2s; }
 
-/* ================= Modals & Overlays ================= */
+/* modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -694,7 +682,7 @@ table.data-table {
 .call-circle.accept { background: var(--emerald); }
 .call-circle.decline { background: var(--crimson); }
 
-/* ================= Toasts ================= */
+/* toasts */
 .toast-container {
   position: fixed;
   top: 20px;
@@ -725,7 +713,7 @@ table.data-table {
 .toast.info { border-left: 4px solid var(--blue); }
 @keyframes toastIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 
-/* ================= Alerts / Callouts ================= */
+/* banners */
 .banner {
   border-radius: var(--radius);
   padding: 14px 18px;
@@ -767,7 +755,7 @@ table.data-table {
 .text-secondary { color: var(--text-secondary); }
 .hidden { display: none !important; }
 
-/* ================= Leaflet Dark Overrides ================= */
+/* leaflet dark theme */
 .leaflet-container { background: #0b111e; font-family: var(--font); border-radius: var(--radius); }
 .leaflet-tile-pane { filter: invert(100%) hue-rotate(185deg) brightness(86%) contrast(94%) saturate(65%); }
 .leaflet-popup-content-wrapper { background: var(--card); color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; }
@@ -836,7 +824,7 @@ html, body {
   flex-shrink: 0;
 }
 
-/* ================= Responsive ================= */
+/* responsive */
 @media (max-width: 1080px) {
   .grid-hero { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

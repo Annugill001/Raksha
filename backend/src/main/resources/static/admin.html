@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Analytics &amp; DB Console — Raksha</title>
+  <title>Raksha - Admin</title>
     <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -21,43 +21,41 @@
     <header class="topbar" id="appTopbar"></header>
     <main class="page-content">
       <div id="adminGate" class="card hidden" style="text-align:center;padding:44px 24px">
-        <h2 style="margin:0 0 8px">Restricted Area — Admin Access Only</h2>
+        <h2 style="margin:0 0 8px">Admin Only</h2>
         <p class="text-secondary" style="max-width:460px;margin:0 auto 20px">
-          This dashboard is private to Raksha administrators. Please sign in with your authorized admin account to continue.
+          Sign in with an admin account to view this page.
         </p>
         <a href="/login.html?next=/admin.html" class="btn btn-danger">Sign In as Admin</a>
       </div>
 
       <div id="adminContent" class="hidden">
-        <!-- KPIs -->
         <section class="stat-grid mb-4">
           <div class="stat-card">
-            <span class="stat-label">Total DB Records</span>
-            <span class="stat-value" id="admTotalRecords">—</span>
-            <span class="stat-meta"><a href="/h2-console" target="_blank">Open H2 SQL Console →</a></span>
+            <span class="stat-label">Total Records</span>
+            <span class="stat-value" id="admTotalRecords">-</span>
+            <span class="stat-meta"><a href="/h2-console" target="_blank">H2 Console →</a></span>
           </div>
           <div class="stat-card">
-            <span class="stat-label">Active / Responding SOS</span>
-            <span class="stat-value" style="color:var(--crimson)" id="admActiveAlerts">—</span>
-            <span class="stat-meta">Needs monitoring</span>
+            <span class="stat-label">Active SOS</span>
+            <span class="stat-value" style="color:var(--crimson)" id="admActiveAlerts">-</span>
+            <span class="stat-meta">Open alerts</span>
           </div>
           <div class="stat-card">
-            <span class="stat-label">Open Safety Reports</span>
-            <span class="stat-value" style="color:var(--amber)" id="admOpenReports">—</span>
-            <span class="stat-meta">Pending verification</span>
+            <span class="stat-label">Open Reports</span>
+            <span class="stat-value" style="color:var(--amber)" id="admOpenReports">-</span>
+            <span class="stat-meta">Unreviewed</span>
           </div>
           <div class="stat-card">
-            <span class="stat-label">Active Safe Walks</span>
-            <span class="stat-value" style="color:var(--emerald)" id="admActiveWalks">—</span>
-            <span class="stat-meta">Tracked by scheduler</span>
+            <span class="stat-label">Active Walks</span>
+            <span class="stat-value" style="color:var(--emerald)" id="admActiveWalks">-</span>
+            <span class="stat-meta">In progress</span>
           </div>
         </section>
 
-        <!-- Database Table Row Counts -->
         <section class="card mb-4">
           <div class="card-header">
-            <h2 class="card-title">Database Schema Row Counts (11 Relational Tables)</h2>
-            <a href="/h2-console" target="_blank" class="btn btn-ghost btn-sm">Inspect SQL Tables</a>
+            <h2 class="card-title">Records Overview</h2>
+            <a href="/h2-console" target="_blank" class="btn btn-ghost btn-sm">H2 Console</a>
           </div>
           <div class="chip-row" id="tableCountsGrid"></div>
         </section>
@@ -121,7 +119,7 @@
         </section>
 
         <section class="card hidden" id="tabAddplace">
-          <h2 class="card-title mb-3">Add Verified Police Station / Hospital to Database</h2>
+          <h2 class="card-title mb-3">Add Place</h2>
           <form id="addPlaceForm">
             <div class="form-row">
               <div class="form-group"><label class="form-label">Name</label><input class="input" id="plName" required></div>
@@ -149,7 +147,7 @@
               <div class="form-group"><label class="form-label">Latitude</label><input class="input mono" id="plLat" type="number" step="any" value="28.6315" required></div>
               <div class="form-group"><label class="form-label">Longitude</label><input class="input mono" id="plLng" type="number" step="any" value="77.2167" required></div>
             </div>
-            <button type="submit" class="btn btn-success">Add Place to Database</button>
+            <button type="submit" class="btn btn-success">Add Place</button>
           </form>
         </section>
       </div>
@@ -163,7 +161,7 @@
 <script src="/js/tools.js"></script>
 <script src="/js/layout.js"></script>
 <script>
-  RakshaLayout.init('admin', 'Admin Analytics & DB');
+  RakshaLayout.init('admin', 'Admin');
 
   if (!RakshaAPI.isLoggedIn() || !RakshaAPI.isAdmin()) {
     document.getElementById('adminGate').classList.remove('hidden');
@@ -312,7 +310,7 @@
         hasWomenHelpdesk: document.getElementById('plType').value === 'WOMEN_DESK'
       });
       e.target.reset();
-      RakshaAPI.toast('Emergency facility added to database!', 'success');
+      RakshaAPI.toast('Place added.', 'success');
     } catch (err) { RakshaAPI.toast(err.message, 'error'); }
   });
 </script>
